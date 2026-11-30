@@ -86,6 +86,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 #define _replyBarHeight		24.0
 
+/* A reply to a message this old may not be meant for it: the age stands out */
+#define _replyTargetStaleAge		(60.0 * 60.0)
+
 /* More… for reactions: a field with the emoji picker open next to it */
 @interface TVCReactionPickerController : NSViewController <NSTextFieldDelegate, NSPopoverDelegate>
 @property (nonatomic, copy) NSString *msgid;
@@ -323,14 +326,17 @@ static TVCReactionPickerController * _Nullable _reactionPicker = nil;
 
 	self.replyBar = bar;
 	self.replyBarLabel = label;
+	self.replyBarIcon = icon;
 	self.replyBarHeightConstraint = heightConstraint;
 }
 
 - (void)updateReplyBar
 {
-	NSDictionary<NSString *, NSString *> *reply = self.selectedChannel.pendingReply;
+	NSDictionary<NSString *, id> *reply = self.selectedChannel.pendingReply;
 
 	BOOL hidden = (reply == nil);
+
+	NSDate *receivedAt = reply[@"receivedAt"];
 
 	if (hidden == NO) {
 		NSFont *font = self.replyBarLabel.font;
@@ -341,6 +347,30 @@ static TVCReactionPickerController * _Nullable _reactionPicker = nil;
 
 		[text appendAttributedString:[[NSAttributedString alloc] initWithString:reply[@"nickname"] attributes:@{NSFontAttributeName : boldFont}]];
 
+		/* Replying to alice (3 hours ago): how old the message is */
+		BOOL stale = NO;
+
+		NSRange ageRange = NSMakeRange(NSNotFound, 0);
+
+		if (receivedAt) {
+			NSTimeInterval age = -receivedAt.timeIntervalSinceNow;
+
+			stale = (age >= _replyTargetStaleAge);
+
+			NSRelativeDateTimeFormatter *formatter = [NSRelativeDateTimeFormatter new];
+
+			formatter.dateTimeStyle = NSRelativeDateTimeFormatterStyleNamed;
+
+			/* Under a minute (or a time ahead of ours): "now", not seconds counting up */
+			NSString *ageString = [formatter localizedStringFromTimeInterval:((age < 60.0) ? 0.0 : -age)];
+
+			ageString = TXTLS(@"TVCMainWindow[rpl-l2]", ageString);
+
+			ageRange = NSMakeRange(text.length, ageString.length);
+
+			[text appendAttributedString:[[NSAttributedString alloc] initWithString:ageString attributes:@{NSFontAttributeName : ((stale) ? boldFont : font)}]];
+		}
+
 		NSString *excerpt = reply[@"excerpt"];
 
 		if (excerpt.length > 0) {
@@ -349,7 +379,39 @@ static TVCReactionPickerController * _Nullable _reactionPicker = nil;
 
 		[text addAttribute:NSForegroundColorAttributeName value:[NSColor secondaryLabelColor] range:NSMakeRange(0, text.length)];
 
+		/* An old message: the age and the arrow stand out */
+		if (stale) {
+			[text addAttribute:NSForegroundColorAttributeName value:[NSColor systemOrangeColor] range:ageRange];
+		}
+
+		self.replyBarIcon.contentTintColor = ((stale) ? [NSColor systemOrangeColor] : [NSColor secondaryLabelColor]);
+
 		self.replyBarLabel.attributedStringValue = text;
+	}
+
+	/* The age stays current while the bar is shown, such as for a reply
+	 started and left for hours */
+	if (hidden || receivedAt == nil) {
+		[self.replyBarAgeTimer invalidate];
+
+		self.replyBarAgeTimer = nil;
+	} else if (self.replyBarAgeTimer == nil) {
+		__weak TVCMainWindow *weakSelf = self;
+
+		self.replyBarAgeTimer =
+		[NSTimer scheduledTimerWithTimeInterval:60.0 repeats:YES block:^(NSTimer *timer) {
+			TVCMainWindow *window = weakSelf;
+
+			if (window == nil) {
+				[timer invalidate];
+
+				return;
+			}
+
+			[window updateReplyBar];
+		}];
+
+		self.replyBarAgeTimer.tolerance = 10.0;
 	}
 
 	if (self.replyBar.hidden == hidden) {
@@ -372,11 +434,16 @@ static TVCReactionPickerController * _Nullable _reactionPicker = nil;
 		return;
 	}
 
-	channel.pendingReply = @{
+	NSMutableDictionary<NSString *, id> *reply = [@{
 		@"msgid" : msgid,
 		@"nickname" : nickname,
 		@"excerpt" : excerpt
-	};
+	} mutableCopy];
+
+	/* When it came, for its age in the bar (unknown past the last 2000 messages) */
+	[reply maybeSetObject:[channel.viewController receivedAtOfMessage:msgid] forKey:@"receivedAt"];
+
+	channel.pendingReply = reply;
 
 	if (channel != self.selectedChannel) {
 		return;

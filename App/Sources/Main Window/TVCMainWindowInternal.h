@@ -85,6 +85,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) BOOL popOutClosingQuietly; // its item is going away, or Textual is quitting: not put back
 @property (nonatomic, strong, nullable) NSView *replyBar; // "Replying to …" above the input field
 @property (nonatomic, strong, nullable) NSTextField *replyBarLabel;
+@property (nonatomic, strong, nullable) NSImageView *replyBarIcon;
+@property (nonatomic, strong, nullable) NSTimer *replyBarAgeTimer; // keeps "(2 hours ago)" current while the bar is shown
 @property (nonatomic, strong, nullable) NSLayoutConstraint *replyBarHeightConstraint;
 @property (nonatomic, strong, nullable) NSView *uploadBar; // "Uploading …" above the reply bar
 @property (nonatomic, strong, nullable) NSTextField *uploadBarLabel;

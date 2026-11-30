@@ -121,6 +121,7 @@
 "bot-t1" = "Type:";
 "bot-t2" = "Bot";
 "rpl-l1" = "Replying to ";
+"rpl-l2" = " (%@)";
 "rpl-c1" = "Cancel Reply";
 "rpl-b1" = "Reply";
 "rpl-e1" = "an earlier message";

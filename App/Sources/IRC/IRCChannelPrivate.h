@@ -57,7 +57,7 @@ TEXTUAL_EXTERN NSNotificationName const IRCChannelMemberListWasCreatedNotificati
 @property (nonatomic, assign) NSUInteger chatHistoryRequestLimit; // lines asked for by the request under way
 @property (nonatomic, assign) BOOL chatHistoryResumesFromLastSession; // in the list when this connection began: no anchor means asking from the server's last seen time
 @property (nonatomic, strong, nullable) NSMutableOrderedSet<NSString *> *chatHistoryRecentMessageIds;
-@property (nonatomic, copy, nullable) NSDictionary<NSString *, NSString *> *pendingReply; // +reply: msgid, nickname, excerpt of the message being answered
+@property (nonatomic, copy, nullable) NSDictionary<NSString *, id> *pendingReply; // +reply: msgid, nickname, excerpt (strings) and receivedAt (a date, when known) of the message being answered
 
 /* draft/read-marker (IRCClient+ReadMarker) */
 @property (nonatomic, copy, nullable) NSDate *readMarkerTime; // read up to here, by any client

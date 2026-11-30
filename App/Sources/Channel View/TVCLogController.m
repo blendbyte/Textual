@@ -2974,6 +2974,13 @@ NS_INLINE BOOL _lineTypeIsGroupable(TVCLogLineType lineType)
 	return [self messageReferenceForMsgid:msgid][@"excerpt"];
 }
 
+- (nullable NSDate *)receivedAtOfMessage:(NSString *)msgid
+{
+	NSParameterAssert(msgid != nil);
+
+	return [self messageReferenceForMsgid:msgid][@"receivedAt"];
+}
+
 #pragma mark -
 #pragma mark Deleting
 

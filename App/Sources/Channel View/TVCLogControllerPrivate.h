@@ -69,6 +69,7 @@ NS_ASSUME_NONNULL_BEGIN
 /* Known by the messages kept here (the last 2000) */
 - (BOOL)messageIsFromLocalUser:(NSString *)msgid;
 - (nullable NSString *)excerptOfMessage:(NSString *)msgid;
+- (nullable NSDate *)receivedAtOfMessage:(NSString *)msgid;
 
 /* Deleting: the message becomes "Message deleted" (by whom, why),
  in the view and in what is saved */
