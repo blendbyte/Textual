@@ -221,7 +221,9 @@ NS_ASSUME_NONNULL_BEGIN
 	[NSLayoutConstraint activateConstraints:@[
 		[stack.leadingAnchor constraintEqualToAnchor:bar.leadingAnchor],
 		[stack.trailingAnchor constraintEqualToAnchor:bar.trailingAnchor],
-		[stack.centerYAnchor constraintEqualToAnchor:bar.centerYAnchor]
+		/* A little below the middle, as the notice bars: the field below
+		 adds its own margin (TVCMainWindow+InputPlacement) */
+		[stack.centerYAnchor constraintEqualToAnchor:bar.centerYAnchor constant:3.0]
 	]];
 
 	self.uploadBar = bar;
