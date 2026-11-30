@@ -284,7 +284,7 @@ static NSToolbarItemIdentifier const ICLImageViewerSaveItem = @"ICLImageViewerSa
 	}
 
 	if (fileName.length == 0 || [fileName isEqualToString:@"-"]) {
-		fileName = @"image";
+		fileName = TXTLS(@"TVCMainWindow[ivw-fn]");
 	}
 
 	UTType *type = ((contentType) ? [UTType typeWithMIMEType:contentType] : nil);
