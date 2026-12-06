@@ -121,20 +121,34 @@ static NSTimeInterval const IRCClientZNCNetworkListTimeout = 30.0;
 	[self send:@"BOUNCER", @"BIND", networkIdentifier, nil];
 }
 
-- (void)requestBouncerNetworks
+- (BOOL)canRequestBouncerNetworks
 {
+	if (self.isLoggedIn == NO) {
+		return NO;
+	}
+
+	return ([self isCapabilityEnabled:ClientIRCv3SupportedCapabilityBouncerNetworks] ||
+			(self.isConnectedToZNC && self.bouncerAccount.kind == IRCBouncerKindZNC));
+}
+
+- (void)requestBouncerNetworksThen:(nullable void (^)(void))completion
+{
+	if (self.canRequestBouncerNetworks == NO) {
+		return;
+	}
+
+	self.bouncerNetworksRequestCompletion = completion;
+
 	if ([self isCapabilityEnabled:ClientIRCv3SupportedCapabilityBouncerNetworks]) {
 		[self send:@"BOUNCER", @"LISTNETWORKS", nil];
 
 		return;
 	}
 
-	if (self.isConnectedToZNC && self.bouncerAccount.kind == IRCBouncerKindZNC) {
-		self.zncNetworkListReader = [IRCZNCNetworkListReader new];
-		self.zncNetworkListRequestDate = [NSDate date];
+	self.zncNetworkListReader = [IRCZNCNetworkListReader new];
+	self.zncNetworkListRequestDate = [NSDate date];
 
-		[self sendCommand:@"ListNetworks" toZNCModuleNamed:@"status"];
-	}
+	[self sendCommand:@"ListNetworks" toZNCModuleNamed:@"status"];
 }
 
 /* soju sends its list unasked (-notify); ZNC is asked once registered */
@@ -151,7 +165,7 @@ static NSTimeInterval const IRCClientZNCNetworkListTimeout = 30.0;
 		return;
 	}
 
-	[self requestBouncerNetworks];
+	[self requestBouncerNetworksThen:nil];
 }
 
 /* A line of the answer to our ListNetworks: read, not shown */
@@ -188,9 +202,7 @@ static NSTimeInterval const IRCClientZNCNetworkListTimeout = 30.0;
 	if (reader.finished) {
 		self.zncNetworkListReader = nil;
 
-		self.bouncerNetworksReceived = reader.networkList;
-
-		[self bouncerNetworksChanged];
+		[self receiveBouncerNetworkList:reader.networkList];
 	}
 
 	return YES;
@@ -210,6 +222,8 @@ static NSTimeInterval const IRCClientZNCNetworkListTimeout = 30.0;
 
 	self.zncNetworkListReader = nil;
 	self.zncNetworkListRequestDate = nil;
+
+	self.bouncerNetworksRequestCompletion = nil;
 
 	/* Its notices went with the list */
 	IRCBouncerAccount *account = self.bouncerAccount;
@@ -274,9 +288,26 @@ static NSTimeInterval const IRCClientZNCNetworkListTimeout = 30.0;
 
 	self.bouncerNetworksBatchList = nil;
 
+	[self receiveBouncerNetworkList:list];
+}
+
+/* A whole list (soju's batch, ZNC's table): it replaces the one kept and
+ completes a request waiting for it */
+- (void)receiveBouncerNetworkList:(IRCBouncerNetworkList *)list
+{
+	NSParameterAssert(list != nil);
+
 	self.bouncerNetworksReceived = list;
 
 	[self bouncerNetworksChanged];
+
+	void (^completion)(void) = self.bouncerNetworksRequestCompletion;
+
+	self.bouncerNetworksRequestCompletion = nil;
+
+	if (completion) {
+		completion();
+	}
 }
 
 - (void)bouncerNetworksChanged

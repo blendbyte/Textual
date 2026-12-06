@@ -43,7 +43,7 @@ Textual 8 keeps a searchable archive of your conversations and adds replies, rea
 ## Bouncers
 
 - Server › Add Bouncer… checks the login step by step and lists the bouncer's networks to add.
-- View › Group Servers by Bouncer puts each bouncer's networks under a heading you can fold, drag, connect or disconnect.
+- View › Group Servers by Bouncer puts each bouncer's networks under a heading you can fold, drag, connect, disconnect or check for new networks.
 - Edit Bouncer… changes the address or login for all its networks, and can log in with a certificate instead of keeping your password.
 - Textual tells you when networks are added to or removed from your bouncer. It never adds or removes networks there; certificate login sets up one certificate on the bouncer, and only when you choose it.
 
