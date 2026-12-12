@@ -208,6 +208,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong, nullable) IRCBouncerNetworkList *bouncerNetworksBatchList; // while a soju.im/bouncer-networks batch is processed
 @property (nonatomic, strong, nullable) IRCZNCNetworkListReader *zncNetworkListReader; // while the answer to our ListNetworks comes
 @property (nonatomic, copy, nullable) NSDate *zncNetworkListRequestDate;
+@property (nonatomic, copy, nullable) void (^bouncerNetworksRequestCompletion)(void); // run when the list asked for arrives
 @property (nonatomic, strong, nullable) TLOFileLogger *logFile;
 @property (nonatomic, strong) TLOTimer *autojoinTimer;
 @property (nonatomic, strong) TLOTimer *autojoinNextJoinTimer;

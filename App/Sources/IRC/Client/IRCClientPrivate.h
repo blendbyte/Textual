@@ -133,9 +133,15 @@ enum : unsigned long long {
  nil until a list arrived */
 @property (readonly, nullable) IRCBouncerNetworkList *bouncerNetworks;
 
+/* Registered, and soju offered its list (soju.im/bouncer-networks), or
+ this is ZNC for a ZNC account */
+@property (readonly) BOOL canRequestBouncerNetworks;
+
 /* Asks the bouncer for its networks: BOUNCER LISTNETWORKS (soju), or
- ListNetworks to *status (ZNC), whose answer isn't shown */
-- (void)requestBouncerNetworks;
+ ListNetworks to *status (ZNC), whose answer isn't shown. The completion
+ runs once the whole list arrived; not when the answer doesn't come or
+ the connection ends first */
+- (void)requestBouncerNetworksThen:(nullable void (^)(void))completion;
 
 /* The channel list window: opened and filled, or brought forward as it is */
 - (void)showChannelList;

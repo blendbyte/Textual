@@ -434,15 +434,18 @@ NS_ASSUME_NONNULL_BEGIN
 		return;
 	}
 
+	/* Asleep (going to sleep, or a dark wake that doesn't post did-wake):
+	 -connect: would refuse, and no disconnect would come to start the timer
+	 again. Waiting for the wake isn't an attempt, so the delay stays. */
+	if ([XRSystemInformation systemIsSleeping]) {
+		[self startReconnectTimer];
+
+		return;
+	}
+
 	self.reconnectAttempts += 1;
 
 	[self connect:IRCClientConnectModeReconnect];
-
-	/* Didn't start (the Mac going to sleep, say): no disconnect will come
-	 to start the timer again */
-	if (self.isConnecting == NO && self.isConnected == NO && self.reconnectEnabled) {
-		[self startReconnectTimer];
-	}
 }
 
 - (void)startRetryTimer
