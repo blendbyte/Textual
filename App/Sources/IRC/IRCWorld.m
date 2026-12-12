@@ -872,9 +872,11 @@ static NSString * const IRCWorldBouncerLinkingOfferedDefaultsKey = @"World Contr
 
 #define _isAutoConnecting		(afterWakeUp == NO && u.config.autoConnect)
 #define _isWakingFromSleep		(afterWakeUp	   && u.config.autoSleepModeDisconnect && u.disconnectType == IRCClientDisconnectModeComputerSleep)
+/* Dropped on its own with a reconnect pending: no need to wait out its delay */
+#define _isReconnectPending		(afterWakeUp	   && u.isReconnecting)
 
 	for (IRCClient *u in self.clientList) {
-		if (_isWakingFromSleep == NO && _isAutoConnecting == NO) {
+		if (_isWakingFromSleep == NO && _isReconnectPending == NO && _isAutoConnecting == NO) {
 			continue;
 		}
 
@@ -883,6 +885,7 @@ static NSString * const IRCWorldBouncerLinkingOfferedDefaultsKey = @"World Contr
 		delay += _autoConnectDelay;
 	}
 
+#undef _isReconnectPending
 #undef _isWakingFromSleep
 #undef _isAutoConnecting
 }

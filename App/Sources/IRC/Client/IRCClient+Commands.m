@@ -467,7 +467,14 @@ NS_ASSUME_NONNULL_BEGIN
 		return;
 	}
 
-	self.reconnectEnabledBecauseOfSleepMode = YES;
+	/* Disconnected for sleep: retries follow "Reconnect after wake". Dropped
+	 on its own: only while its reconnect is pending (not cancelled during
+	 the delay), and retries keep following "Auto-reconnect". */
+	if (self.disconnectType == IRCClientDisconnectModeComputerSleep) {
+		self.reconnectEnabledBecauseOfSleepMode = YES;
+	} else if (self.isReconnecting == NO) {
+		return;
+	}
 
 	[self connect:IRCClientConnectModeReconnect];
 }
