@@ -43,6 +43,10 @@ NS_ASSUME_NONNULL_BEGIN
 {
 	NSXPCInterface *exportedInterface = [NSXPCInterface interfaceWithProtocol:@protocol(HLSHistoricLogServerProtocol)];
 
+	SEL insert = @selector(insertTranscriptLines:beforeEntries:forView:beforeDate:withCompletionBlock:);
+	[exportedInterface setClasses:[NSSet setWithObjects:NSArray.class, TVCLogLineXPC.class, nil] forSelector:insert argumentIndex:0 ofReply:NO];
+	[exportedInterface setClasses:[NSSet setWithObjects:NSArray.class, NSString.class, nil] forSelector:insert argumentIndex:1 ofReply:NO];
+
 	[exportedInterface setClasses:[NSSet setWithObjects:[NSArray class], [TVCLogLineXPC class], nil]
 					  forSelector:@selector(fetchEntriesForView:ascending:fetchLimit:limitToDate:withCompletionBlock:)
 					argumentIndex:0

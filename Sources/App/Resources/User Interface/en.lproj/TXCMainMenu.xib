@@ -94,6 +94,12 @@
                         <action selector="openChannelLogs:" target="267" id="2571"/>
                     </connections>
                 </menuItem>
+                <menuItem title="" tag="1210" id="Kk9-aB-HhV">
+                    <modifierMask key="keyEquivalentModifierMask"/>
+                    <connections>
+                        <action selector="reloadQueryLogs:" target="267" id="YPc-Ye-SgR"/>
+                    </connections>
+                </menuItem>
                 <menuItem title="Channel" tag="1209" id="vBf-dC-Bvb">
                     <menu key="submenu" title="Channel" id="ooT-mM-5UK"/>
                     <connections>
@@ -1333,6 +1339,12 @@ CA
                 <menuItem title="Query Logs" tag="1802" keyEquivalent="L" id="HNx-8u-amC">
                     <connections>
                         <action selector="openChannelLogs:" target="267" id="Fgb-hr-F9e"/>
+                    </connections>
+                </menuItem>
+                <menuItem title="" tag="1803" id="LY8-GG-WX1">
+                    <modifierMask key="keyEquivalentModifierMask"/>
+                    <connections>
+                        <action selector="reloadQueryLogs:" target="267" id="GGa-EV-Bqq"/>
                     </connections>
                 </menuItem>
             </items>

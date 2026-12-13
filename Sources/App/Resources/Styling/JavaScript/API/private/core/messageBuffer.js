@@ -128,6 +128,9 @@ MessageBuffer.bufferElementPrepend = function(html, lineNumbers) /* PUBLIC */
 
 MessageBuffer.bufferElementAppend = function(html, lineNumbers) /* PUBLIC */
 {
+	if (lineNumbers && lineNumbers.length === 1 && document.getElementByLineNumber(lineNumbers[0])) {
+		return;
+	}
 	_MessageBuffer.bufferElementInsert("beforeend", html, lineNumbers);
 };
 

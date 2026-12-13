@@ -448,6 +448,7 @@
 		4C06E5E520EC553A0055D09A /* TLOLicenseManagerLastGen.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C31514F20EB673E00448776 /* TLOLicenseManagerLastGen.m */; };
 		4C06E5E720EC553A0055D09A /* TLOEncryptionManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C31515320EB673E00448776 /* TLOEncryptionManager.m */; };
 		4C06E5E820EC553A0055D09A /* TLOFileLogger.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C31515B20EB673E00448776 /* TLOFileLogger.m */; };
+		3C97BFB1E95A4DEA8AB0A1A6 /* TLOTranscriptHistory.m in Sources */ = {isa = PBXBuildFile; fileRef = 8102A40E540C4C54B1DB9A5C /* TLOTranscriptHistory.m */; };
 		4C06E5E920EC553A0055D09A /* TLONotificationController.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C31514920EB673E00448776 /* TLONotificationController.m */; };
 		4C06E5EA20EC553A0055D09A /* TLOInputHistory.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C31515420EB673E00448776 /* TLOInputHistory.m */; };
 		4C06E5EA20EC553A0055D0A1 /* TLOKeychain.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C31515420EB673E004487A1 /* TLOKeychain.m */; };
@@ -616,6 +617,7 @@
 		4C06E69E20EC55B90055D09A /* TLOLicenseManagerLastGen.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C31514F20EB673E00448776 /* TLOLicenseManagerLastGen.m */; };
 		4C06E6A020EC55B90055D09A /* TLOEncryptionManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C31515320EB673E00448776 /* TLOEncryptionManager.m */; };
 		4C06E6A120EC55B90055D09A /* TLOFileLogger.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C31515B20EB673E00448776 /* TLOFileLogger.m */; };
+		9CF346D771B64AA68B8B5F23 /* TLOTranscriptHistory.m in Sources */ = {isa = PBXBuildFile; fileRef = 8102A40E540C4C54B1DB9A5C /* TLOTranscriptHistory.m */; };
 		4C06E6A220EC55B90055D09A /* TLONotificationController.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C31514920EB673E00448776 /* TLONotificationController.m */; };
 		4C06E6A320EC55B90055D09A /* TLOInputHistory.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C31515420EB673E00448776 /* TLOInputHistory.m */; };
 		4C06E6A320EC55B90055D0A1 /* TLOKeychain.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C31515420EB673E004487A1 /* TLOKeychain.m */; };
@@ -944,6 +946,7 @@
 		4C31573320EB6D0500448776 /* THOPluginProtocolPrivate.h in Headers */ = {isa = PBXBuildFile; fileRef = 4C3151B320EB673E00448776 /* THOPluginProtocolPrivate.h */; };
 		4C31573520EB6D0500448776 /* TLOEncryptionManagerPrivate.h in Headers */ = {isa = PBXBuildFile; fileRef = 4C31520120EB673E00448776 /* TLOEncryptionManagerPrivate.h */; };
 		4C31573620EB6D0500448776 /* TLOFileLoggerPrivate.h in Headers */ = {isa = PBXBuildFile; fileRef = 4C3151F220EB673E00448776 /* TLOFileLoggerPrivate.h */; };
+		829B22ED0766409580616737 /* TLOTranscriptHistory.h in Headers */ = {isa = PBXBuildFile; fileRef = C79DC5D9B2864149B1E3365A /* TLOTranscriptHistory.h */; };
 		4C31573720EB6D0500448776 /* TLONotificationControllerPrivate.h in Headers */ = {isa = PBXBuildFile; fileRef = 4C3151AF20EB673E00448776 /* TLONotificationControllerPrivate.h */; };
 		4C31573820EB6D0500448776 /* TLOInputHistoryPrivate.h in Headers */ = {isa = PBXBuildFile; fileRef = 4C3151DA20EB673E00448776 /* TLOInputHistoryPrivate.h */; };
 		4C31573820EB6D05004487A2 /* TLOKeychainPrivate.h in Headers */ = {isa = PBXBuildFile; fileRef = 4C3151DA20EB673E004487A2 /* TLOKeychainPrivate.h */; };
@@ -1075,6 +1078,7 @@
 		4C3157C620EB6D0600448776 /* THOPluginProtocolPrivate.h in Headers */ = {isa = PBXBuildFile; fileRef = 4C3151B320EB673E00448776 /* THOPluginProtocolPrivate.h */; };
 		4C3157C820EB6D0600448776 /* TLOEncryptionManagerPrivate.h in Headers */ = {isa = PBXBuildFile; fileRef = 4C31520120EB673E00448776 /* TLOEncryptionManagerPrivate.h */; };
 		4C3157C920EB6D0600448776 /* TLOFileLoggerPrivate.h in Headers */ = {isa = PBXBuildFile; fileRef = 4C3151F220EB673E00448776 /* TLOFileLoggerPrivate.h */; };
+		22AC97F5D85F49C5BCD55E9D /* TLOTranscriptHistory.h in Headers */ = {isa = PBXBuildFile; fileRef = C79DC5D9B2864149B1E3365A /* TLOTranscriptHistory.h */; };
 		4C3157CA20EB6D0600448776 /* TLONotificationControllerPrivate.h in Headers */ = {isa = PBXBuildFile; fileRef = 4C3151AF20EB673E00448776 /* TLONotificationControllerPrivate.h */; };
 		4C3157CB20EB6D0600448776 /* TLOInputHistoryPrivate.h in Headers */ = {isa = PBXBuildFile; fileRef = 4C3151DA20EB673E00448776 /* TLOInputHistoryPrivate.h */; };
 		4C3157CB20EB6D06004487A2 /* TLOKeychainPrivate.h in Headers */ = {isa = PBXBuildFile; fileRef = 4C3151DA20EB673E004487A2 /* TLOKeychainPrivate.h */; };
@@ -1558,6 +1562,7 @@
 		4C31515920EB673E00448776 /* TLOpenLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TLOpenLink.swift; sourceTree = "<group>"; };
 		4C31515A20EB673E00448776 /* TLOSpokenNotification.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TLOSpokenNotification.m; sourceTree = "<group>"; };
 		4C31515B20EB673E00448776 /* TLOFileLogger.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TLOFileLogger.m; sourceTree = "<group>"; };
+		8102A40E540C4C54B1DB9A5C /* TLOTranscriptHistory.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TLOTranscriptHistory.m; sourceTree = "<group>"; };
 		4C31515C20EB673E00448776 /* TLONicknameCompletionStatus.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TLONicknameCompletionStatus.m; sourceTree = "<group>"; };
 		4C31515D20EB673E00448776 /* TLONotificationConfiguration.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TLONotificationConfiguration.m; sourceTree = "<group>"; };
 		4C31515F20EB673E00448776 /* IRCColorFormat.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = IRCColorFormat.m; sourceTree = "<group>"; };
@@ -1694,6 +1699,7 @@
 		4C3151F020EB673E00448776 /* TVCLogViewInternalWK2.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TVCLogViewInternalWK2.h; sourceTree = "<group>"; };
 		4C3151F120EB673E00448776 /* TDCPreferencesControllerPrivate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TDCPreferencesControllerPrivate.h; sourceTree = "<group>"; };
 		4C3151F220EB673E00448776 /* TLOFileLoggerPrivate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TLOFileLoggerPrivate.h; sourceTree = "<group>"; };
+		C79DC5D9B2864149B1E3365A /* TLOTranscriptHistory.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TLOTranscriptHistory.h; sourceTree = "<group>"; };
 		4C3151F320EB673E00448776 /* TVCMainWindowTextViewAppearancePrivate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TVCMainWindowTextViewAppearancePrivate.h; sourceTree = "<group>"; };
 		4C3151F420EB673E00448776 /* TVCMainWindowLoadingScreenPrivate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TVCMainWindowLoadingScreenPrivate.h; sourceTree = "<group>"; };
 		4C3151F620EB673E00448776 /* IRCExtrasPrivate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = IRCExtrasPrivate.h; sourceTree = "<group>"; };
@@ -2440,6 +2446,7 @@
 				4C31514C20EB673E00448776 /* License Manager */,
 				4C31515320EB673E00448776 /* TLOEncryptionManager.m */,
 				4C31515B20EB673E00448776 /* TLOFileLogger.m */,
+				8102A40E540C4C54B1DB9A5C /* TLOTranscriptHistory.m */,
 				4C31515420EB673E00448776 /* TLOInputHistory.m */,
 				4C31515420EB673E004487A1 /* TLOKeychain.m */,
 				4C31515620EB673E00448776 /* TLOInternetAddressLookup.m */,
@@ -2713,6 +2720,7 @@
 				4C3151B320EB673E00448776 /* THOPluginProtocolPrivate.h */,
 				4C31520120EB673E00448776 /* TLOEncryptionManagerPrivate.h */,
 				4C3151F220EB673E00448776 /* TLOFileLoggerPrivate.h */,
+				C79DC5D9B2864149B1E3365A /* TLOTranscriptHistory.h */,
 				4C3151DA20EB673E00448776 /* TLOInputHistoryPrivate.h */,
 				4C3151DA20EB673E004487A2 /* TLOKeychainPrivate.h */,
 				4C31520920EB673E00448776 /* TLOLicenseManagerDownloaderPrivate.h */,
@@ -3736,6 +3744,7 @@
 				4C31578920EB6D0600448776 /* IRCMessagePrivate.h in Headers */,
 				4C31577D20EB6D0600448776 /* IRCChannelPrivate.h in Headers */,
 				4C3157C920EB6D0600448776 /* TLOFileLoggerPrivate.h in Headers */,
+				22AC97F5D85F49C5BCD55E9D /* TLOTranscriptHistory.h in Headers */,
 				4C31555120EB6CB300448776 /* IRCChannelMode.h in Headers */,
 				4C3157E120EB6D0600448776 /* TVCContentNavigationOutlineViewPrivate.h in Headers */,
 				4C31556220EB6CB300448776 /* IRCTreeItem.h in Headers */,
@@ -4004,6 +4013,7 @@
 				4C3156F620EB6D0500448776 /* IRCMessagePrivate.h in Headers */,
 				4C3156EA20EB6D0500448776 /* IRCChannelPrivate.h in Headers */,
 				4C31573620EB6D0500448776 /* TLOFileLoggerPrivate.h in Headers */,
+				829B22ED0766409580616737 /* TLOTranscriptHistory.h in Headers */,
 				4C3155A820EB6CB400448776 /* IRCChannelMode.h in Headers */,
 				4C31574E20EB6D0500448776 /* TVCContentNavigationOutlineViewPrivate.h in Headers */,
 				4C3155B920EB6CB400448776 /* IRCTreeItem.h in Headers */,
@@ -4716,6 +4726,7 @@
 				4C06E5E520EC553A0055D09A /* TLOLicenseManagerLastGen.m in Sources */,
 				4C06E5E720EC553A0055D09A /* TLOEncryptionManager.m in Sources */,
 				4C06E5E820EC553A0055D09A /* TLOFileLogger.m in Sources */,
+				3C97BFB1E95A4DEA8AB0A1A6 /* TLOTranscriptHistory.m in Sources */,
 				4C06E5E920EC553A0055D09A /* TLONotificationController.m in Sources */,
 				4C06E5EA20EC553A0055D09A /* TLOInputHistory.m in Sources */,
 				4C06E5EA20EC553A0055D0A1 /* TLOKeychain.m in Sources */,
@@ -4900,6 +4911,7 @@
 				4C06E69E20EC55B90055D09A /* TLOLicenseManagerLastGen.m in Sources */,
 				4C06E6A020EC55B90055D09A /* TLOEncryptionManager.m in Sources */,
 				4C06E6A120EC55B90055D09A /* TLOFileLogger.m in Sources */,
+				9CF346D771B64AA68B8B5F23 /* TLOTranscriptHistory.m in Sources */,
 				4C06E6A220EC55B90055D09A /* TLONotificationController.m in Sources */,
 				4C06E6A320EC55B90055D09A /* TLOInputHistory.m in Sources */,
 				4C06E6A320EC55B90055D0A1 /* TLOKeychain.m in Sources */,

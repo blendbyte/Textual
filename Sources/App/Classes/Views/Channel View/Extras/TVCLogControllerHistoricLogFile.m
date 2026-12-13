@@ -39,9 +39,11 @@
 
 #import "TXMasterController.h"
 #import "IRCTreeItem.h"
+#import "NSStringHelper.h"
 #import "IRCWorld.h"
 #import "TDCAlert.h"
 #import "TLOLocalization.h"
+#import "TLOTranscriptHistory.h"
 #import "TPCPathInfo.h"
 #import "TPCPreferencesLocalPrivate.h"
 #import "TPCPreferencesUserDefaults.h"
@@ -143,6 +145,10 @@ NS_ASSUME_NONNULL_BEGIN
 	NSXPCConnection *serviceConnection = [[NSXPCConnection alloc] initWithServiceName:@"com.codeux.app-utilities.Textual-ScrollbackHistoryManager"];
 
 	NSXPCInterface *remoteObjectInterface = [NSXPCInterface interfaceWithProtocol:@protocol(HLSHistoricLogServerProtocol)];
+
+	SEL insert = @selector(insertTranscriptLines:beforeEntries:forView:beforeDate:withCompletionBlock:);
+	[remoteObjectInterface setClasses:[NSSet setWithObjects:NSArray.class, TVCLogLineXPC.class, nil] forSelector:insert argumentIndex:0 ofReply:NO];
+	[remoteObjectInterface setClasses:[NSSet setWithObjects:NSArray.class, NSString.class, nil] forSelector:insert argumentIndex:1 ofReply:NO];
 
 	[remoteObjectInterface setClasses:[NSSet setWithObjects:[NSArray class], [TVCLogLineXPC class], nil]
 						  forSelector:@selector(fetchEntriesForView:ascending:fetchLimit:limitToDate:withCompletionBlock:)
@@ -294,10 +300,41 @@ NS_ASSUME_NONNULL_BEGIN
 			continue;
 		}
 
-		[logLines addObject:logLine];
+		if (![TLOTranscriptHistory isCachedSessionMarker:logLine]) {
+			[logLines addObject:logLine];
+		}
 	}
 
 	return [logLines copy];
+}
+
+/* Old caches can contain session markers. Fill the requested page with
+   visible rows so WebKit can still scroll past a page containing markers. */
+- (void)completeHistoryPage:(NSArray<TVCLogLineXPC *> *)page
+					forItem:(IRCTreeItem *)item
+					  after:(BOOL)after
+				 fetchLimit:(NSUInteger)limit
+				limitToDate:(nullable NSDate *)date
+				 completion:(void (^)(NSArray<TVCLogLine *> *))completion
+{
+	NSArray *lines = [self _logLinesFromXPCObjects:page];
+	if (limit == 0 || page.count < limit || lines.count == limit) {
+		completion(lines);
+		return;
+	}
+
+	NSUInteger missing = limit - lines.count;
+	if (after) {
+		[self fetchEntriesForItem:item afterUniqueIdentifier:page.lastObject.uniqueIdentifier
+			fetchLimit:missing limitToDate:date withCompletionBlock:^(NSArray *later) {
+				completion([lines arrayByAddingObjectsFromArray:later]);
+			}];
+	} else {
+		[self fetchEntriesForItem:item beforeUniqueIdentifier:page.firstObject.uniqueIdentifier
+			fetchLimit:missing limitToDate:date withCompletionBlock:^(NSArray *earlier) {
+				completion([earlier arrayByAddingObjectsFromArray:lines]);
+			}];
+	}
 }
 
 - (void)fetchEntriesForItem:(IRCTreeItem *)item
@@ -310,14 +347,16 @@ NS_ASSUME_NONNULL_BEGIN
 
 	__weak typeof(self) weakSelf = self;
 
-	[[self remoteObjectProxy] fetchEntriesForView:item.uniqueIdentifier
+	[[self remoteObjectProxyWithErrorHandler:^(NSError *error) { completionBlock(@[]); }] fetchEntriesForView:item.uniqueIdentifier
 										ascending:ascending
 									   fetchLimit:fetchLimit
 									  limitToDate:limitToDate
 							  withCompletionBlock:^(NSArray<TVCLogLineXPC *> *entries) {
-								  NSArray *logLines = [weakSelf _logLinesFromXPCObjects:entries];
-
-								  completionBlock(logLines);
+								  NSArray *ordered = ascending ? entries : entries.reverseObjectEnumerator.allObjects;
+								  [weakSelf completeHistoryPage:ordered forItem:item after:ascending fetchLimit:fetchLimit
+													limitToDate:limitToDate completion:^(NSArray *lines) {
+									  completionBlock(ascending ? lines : lines.reverseObjectEnumerator.allObjects);
+								  }];
 							  }];
 }
 
@@ -359,9 +398,8 @@ NS_ASSUME_NONNULL_BEGIN
 									   fetchLimit:fetchLimit
 									  limitToDate:limitToDate
 							  withCompletionBlock:^(NSArray<TVCLogLineXPC *> *entries) {
-								  NSArray *logLines = [weakSelf _logLinesFromXPCObjects:entries];
-
-								  completionBlock(logLines);
+								  [weakSelf completeHistoryPage:entries forItem:item after:NO fetchLimit:fetchLimit
+													limitToDate:limitToDate completion:completionBlock];
 							  }];
 }
 
@@ -380,9 +418,8 @@ NS_ASSUME_NONNULL_BEGIN
 									   fetchLimit:fetchLimit
 									  limitToDate:limitToDate
 							  withCompletionBlock:^(NSArray<TVCLogLineXPC *> *entries) {
-								  NSArray *logLines = [weakSelf _logLinesFromXPCObjects:entries];
-
-								  completionBlock(logLines);
+								  [weakSelf completeHistoryPage:entries forItem:item after:YES fetchLimit:fetchLimit
+													limitToDate:limitToDate completion:completionBlock];
 							  }];
 }
 
@@ -449,6 +486,80 @@ NS_ASSUME_NONNULL_BEGIN
 	[self warmProcessIfNeeded];
 
 	[[self remoteObjectProxy] resetDataForView:item.uniqueIdentifier];
+}
+
+/* Transcripts have second precision and no message ID. Match occurrences,
+   newest first, so a repeated message remains a distinct occurrence. */
+static NSArray *TranscriptKey(TVCLogLine *line, BOOL console)
+{
+	NSString *nick = (console ? nil : line.nickname);
+	NSUInteger type = line.lineType;
+	if (nick == nil) type = TVCLogLineTypeDebug;
+	else if (type != TVCLogLineTypeAction && type != TVCLogLineTypeNotice) type = TVCLogLineTypePrivateMessage;
+	return @[@((int64_t)floor(line.receivedAt.timeIntervalSince1970)), @(type), nick ?: @"", line.messageBody.stripIRCEffects];
+}
+
+- (void)mergeTranscriptLines:(NSArray<TVCLogLine *> *)transcript
+				 withCache:(NSArray<TVCLogLine *> *)cached
+				  pending:(NSArray<TVCLogLine *> *)pending
+				  forItem:(IRCTreeItem *)item
+			   beforeDate:(NSDate *)date
+			   ifCurrent:(BOOL (^)(void))ifCurrent
+			   completion:(void (^)(void))completion
+{
+	BOOL console = item.associatedChannel == nil;
+	dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+		NSMutableSet *knownIDs = [NSMutableSet set];
+		NSMutableDictionary<NSString *, NSNumber *> *positions = [NSMutableDictionary dictionary];
+		[cached enumerateObjectsUsingBlock:^(TVCLogLine *line, NSUInteger index, BOOL *stop) {
+			positions[line.uniqueIdentifier] = @(index);
+		}];
+		NSMutableDictionary<NSArray *, NSMutableArray<TVCLogLine *> *> *matches = [NSMutableDictionary dictionary];
+		for (TVCLogLine *line in [cached arrayByAddingObjectsFromArray:pending]) {
+			if ([knownIDs containsObject:line.uniqueIdentifier]) continue;
+			[knownIDs addObject:line.uniqueIdentifier];
+			if (line.isTranscriptLine) continue;
+			NSArray *key = TranscriptKey(line, console);
+			if (matches[key] == nil) matches[key] = [NSMutableArray array];
+			[matches[key] addObject:line];
+		}
+
+		NSMutableArray *insert = [NSMutableArray array];
+		NSMutableArray *anchors = [NSMutableArray array];
+		NSInteger cursor = (NSInteger)cached.count - 1;
+		NSString *anchor = @"";
+		for (TVCLogLine *line in transcript.reverseObjectEnumerator) {
+			while (cursor >= 0 && [cached[cursor].receivedAt timeIntervalSince1970] >= floor(line.receivedAt.timeIntervalSince1970) + 1) {
+				anchor = cached[cursor--].uniqueIdentifier;
+			}
+			if ([knownIDs containsObject:line.uniqueIdentifier]) {
+				anchor = line.uniqueIdentifier;
+				cursor = MIN(cursor, positions[anchor].integerValue - 1);
+				continue;
+			}
+			NSMutableArray *occurrences = matches[TranscriptKey(line, console)];
+			TVCLogLine *native = occurrences.lastObject;
+			if (native) {
+				anchor = native.uniqueIdentifier;
+				if (positions[anchor]) cursor = MIN(cursor, positions[anchor].integerValue - 1);
+				[occurrences removeLastObject];
+				continue;
+			}
+			[insert addObject:[line xpcObjectForTreeItem:item]];
+			[anchors addObject:anchor];
+		}
+
+		dispatch_async(dispatch_get_main_queue(), ^{
+			if (!ifCurrent() || insert.count == 0) {
+				completion();
+				return;
+			}
+			[[self remoteObjectProxyWithErrorHandler:^(NSError *error) { completion(); }]
+			 insertTranscriptLines:insert.reverseObjectEnumerator.allObjects
+			 beforeEntries:anchors.reverseObjectEnumerator.allObjects
+			 forView:item.uniqueIdentifier beforeDate:date withCompletionBlock:completion];
+		});
+	});
 }
 
 - (void)writeNewEntryWithLogLine:(TVCLogLine *)logLine forItem:(IRCTreeItem *)item

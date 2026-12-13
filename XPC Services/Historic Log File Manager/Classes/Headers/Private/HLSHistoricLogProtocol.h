@@ -47,6 +47,12 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol HLSHistoricLogServerProtocol
 - (void)openDatabaseInDirectory:(NSString *)databaseDirectory withCompletionBlock:(void (NS_NOESCAPE ^ _Nullable)(BOOL))completionBlock;
 
+- (void)insertTranscriptLines:(NSArray<TVCLogLineXPC *> *)lines
+				beforeEntries:(NSArray<NSString *> *)anchors
+					  forView:(NSString *)viewId
+				   beforeDate:(NSDate *)date
+		  withCompletionBlock:(void (^)(void))completionBlock;
+
 - (void)writeLogLine:(TVCLogLineXPC *)logLine;
 
 - (void)saveDataWithCompletionBlock:(void (NS_NOESCAPE ^ _Nullable)(void))completionBlock;

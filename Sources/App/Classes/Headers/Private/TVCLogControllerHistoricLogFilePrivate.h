@@ -44,6 +44,14 @@ NS_ASSUME_NONNULL_BEGIN
 @interface TVCLogControllerHistoricLogFile : NSObject
 + (TVCLogControllerHistoricLogFile *)sharedInstance;
 
+- (void)mergeTranscriptLines:(NSArray<TVCLogLine *> *)transcript
+				 withCache:(NSArray<TVCLogLine *> *)cached
+				  pending:(NSArray<TVCLogLine *> *)pending
+				  forItem:(IRCTreeItem *)item
+			   beforeDate:(NSDate *)date
+			   ifCurrent:(BOOL (^)(void))ifCurrent
+			   completion:(void (^)(void))completion;
+
 - (void)writeNewEntryWithLogLine:(TVCLogLine *)logLine forItem:(IRCTreeItem *)item;
 
 - (void)saveData; // asynchronous operation

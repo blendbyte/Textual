@@ -176,19 +176,62 @@ Textual.documentHTML = function() /* PUBLIC */
 };
 
 /* History */
-_Textual.documentBodyAppendHistoric = function(templateHTML, lineNumbers, isReload) /* PRIVATE */
+_Textual.mergeHistoricLines = function(fragments, lineNumbers) /* PRIVATE */
 {
+	var buffer = MessageBuffer.bufferElement();
 	var atBottom = TextualScroller.isScrolledToBottom();
+	var added = [];
+	var anchor = null;
 
-	if (atBottom === false) {
-		TextualScroller.saveRestorationFirstDataPoint();
+	_MessageBuffer._bufferTopIsComplete = false;
+	if (!_MessageBuffer._bufferBottomIsComplete) {
+		/* Keep the current page contiguous. Scrolling reads the merged store. */
+		return;
 	}
 
-	MessageBuffer.bufferElementPrepend(templateHTML, lineNumbers);
+	if (!atBottom) TextualScroller.saveRestorationFirstDataPoint();
+	buffer.prepareForMutation();
 
-	if (atBottom === false) {
+	function startOfLine(row) {
+		var previous = row.previousElementSibling;
+		return previous && previous.classList.contains("date_indicator") ? previous : row;
+	}
+
+	/* Walk back from the newest row. Native rows keep their DOM and position
+	   when an explicit reload fills gaps between cached and live messages. */
+	for (var i = lineNumbers.length - 1; i >= 0; --i) {
+		var existing = document.getElementByLineNumber(lineNumbers[i]);
+		if (existing) {
+			anchor = startOfLine(existing);
+			continue;
+		}
+		var template = document.createElement("template");
+		template.innerHTML = fragments[i];
+		var row = template.content.querySelector(".line");
+		if (!row) continue;
+
+		if (!anchor) {
+			var stamp = Number(row.getAttribute("data-timestamp"));
+			var visible = buffer.querySelectorAll(".line[data-timestamp]");
+			for (var j = 0; j < visible.length; ++j) {
+				if (Number(visible[j].getAttribute("data-timestamp")) >= stamp) {
+					anchor = startOfLine(visible[j]);
+					break;
+				}
+			}
+		}
+		var first = template.content.firstChild;
+		buffer.insertBefore(template.content, anchor);
+		anchor = first;
+		added.push(lineNumbers[i]);
+	}
+	if (added.length) {
+		_MessageBuffer._bufferCurrentSize += added.length;
+		_MessageBuffer.resizeBufferIfNeeded();
+		_Textual.messageAddedToView(added.reverse(), true);
+	}
+	if (!atBottom) {
 		TextualScroller.saveRestorationSecondDataPoint();
-
 		TextualScroller.restoreScrollPosition();
 	}
 };

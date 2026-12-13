@@ -47,6 +47,11 @@ NS_ASSUME_NONNULL_BEGIN
 - (NSString *)renderedBodyForTranscriptLog;
 - (NSString *)renderedBodyForTranscriptLogInChannel:(nullable IRCChannel *)channel;
 
++ (instancetype)transcriptLineWithIdentifier:(NSString *)identifier date:(NSDate *)date
+                                  messageBody:(NSString *)body nickname:(nullable NSString *)nickname
+                                     lineType:(TVCLogLineType)lineType;
+@property (readonly) BOOL isTranscriptLine;
+
 + (nullable TVCLogLine *)logLineFromXPCObject:(TVCLogLineXPC *)xpcObject;
 - (TVCLogLineXPC *)xpcObjectForTreeItem:(IRCTreeItem *)treeItem;
 @end

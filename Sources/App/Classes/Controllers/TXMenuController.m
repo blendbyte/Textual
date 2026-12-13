@@ -47,7 +47,7 @@
 #import "IRCUser.h"
 #import "IRCWorldPrivate.h"
 #import "TVCBasicTableView.h"
-#import "TVCLogController.h"
+#import "TVCLogControllerPrivate.h"
 #import "TVCLogViewPrivate.h"
 #import "TVCLogViewInternalWK2.h"
 #import "TVCMemberList.h"
@@ -136,6 +136,10 @@ NS_ASSUME_NONNULL_BEGIN
 		self.muteNotificationsSoundsDockMenuItem.state = NSControlStateValueOn;
 		self.muteNotificationsSoundsFileMenuItem.state = NSControlStateValueOn;
 	}
+
+	NSString *reloadLogsTitle = TXTLS(@"BasicLanguage[reload-query-logs]");
+	[self.mainMenuQueryMenu itemWithTag:MTMMQueryReloadLogs].title = reloadLogsTitle;
+	[self.channelViewGeneralMenu itemWithTag:MTWKGeneralReloadLogs].title = reloadLogsTitle;
 
 	[self.channelViewGeneralMenu itemWithTag:MTWKGeneralChannelMenu].submenu = [self.mainMenuChannelMenu copy];
 
@@ -635,6 +639,12 @@ NS_ASSUME_NONNULL_BEGIN
 			return (u.isLoggedIn && c.isActive);
 		}
 
+		case MTMMQueryReloadLogs:
+		case MTWKGeneralReloadLogs:
+		{
+			menuItem.hidden = !c.isPrivateMessage;
+			return c.isPrivateMessage && !c.viewController.encrypted && [TPCPathInfo transcriptFolderURL] != nil;
+		}
 		case MTMMQueryQueryLogs: // "Query Logs"
 		{
 			/* Query menu is used for utility windows too so we
@@ -2397,6 +2407,14 @@ NS_ASSUME_NONNULL_BEGIN
 							  title:TXTLS(@"Prompts[k55-19]")
 					  defaultButton:TXTLS(@"Prompts[c7s-dq]")
 					alternateButton:nil];
+}
+
+- (void)reloadQueryLogs:(id)sender
+{
+	IRCChannel *channel = self.selectedChannel;
+	if (channel.isPrivateMessage && !channel.viewController.encrypted) {
+		[channel.viewController reloadTranscriptLogs];
+	}
 }
 
 - (void)openChannelLogs:(id)sender

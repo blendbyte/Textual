@@ -157,6 +157,7 @@ enum
 	MTMMQueryCloseQuery = 1800, // "Close Query"
 	MTMMQueryCloseQuerySeparator = 1801, // "-"
 	MTMMQueryQueryLogs = 1802, // "Query Logs"
+	MTMMQueryReloadLogs = 1803,
 
 	/* Main menu - Navigation menu */
 	MTMMNavigationServersMenu = 700, // "Servers"
@@ -265,6 +266,7 @@ enum
 	MTWKGeneralPaste = 1206, // "Paste"
 	MTWKGeneralPasteSeparator = 1207, // "-"
 	MTWKGeneralQueryLogs = 1208, // "Query Logs"
+	MTWKGeneralReloadLogs = 1210,
 	MTWKGeneralChannelMenu = 1209, // "Channel"
 
 	/* Main window segmented controller */
@@ -450,6 +452,7 @@ enum
 - (IBAction)openStandaloneStoreWebpage:(id)sender;;
 
 - (IBAction)openChannelLogs:(id)sender;
+- (IBAction)reloadQueryLogs:(id)sender;
 - (IBAction)openLogLocation:(id)sender;
 
 - (IBAction)centerMainWindow:(id)sender;

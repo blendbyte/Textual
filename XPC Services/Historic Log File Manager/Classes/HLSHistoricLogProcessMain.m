@@ -84,19 +84,21 @@ typedef NS_ENUM(NSUInteger, HLSHistoricLogUniqueIdentifierFetchType)
 	self.maximumLineCount = 100;
 }
 
-- (void)_resetDatabaseFilename
+- (NSString *)_resetDatabaseFilename
 {
 	NSString *filename = [NSString stringWithFormat:@"logControllerHistoricLog_%@.sqlite", [NSString stringWithUUID]];
 
 	[RZUserDefaults() setObject:filename forKey:@"TVCLogControllerHistoricLogFileSavePath_v3"];
+
+	return filename;
 }
 
 - (NSString *)_databaseSaveFilename
 {
 	NSString *filename = [RZUserDefaults() objectForKey:@"TVCLogControllerHistoricLogFileSavePath_v3"];
 
-	if (filename == nil) {
-		[self _resetDatabaseFilename];
+	if (filename.length == 0) {
+		return [self _resetDatabaseFilename];
 	}
 
 	return filename;
@@ -606,6 +608,69 @@ typedef NS_ENUM(NSUInteger, HLSHistoricLogUniqueIdentifierFetchType)
 	}
 
 	return [xpcObjects copy];
+}
+
+- (void)insertTranscriptLines:(NSArray<TVCLogLineXPC *> *)lines
+				beforeEntries:(NSArray<NSString *> *)anchors
+					  forView:(NSString *)viewId
+				   beforeDate:(NSDate *)date
+		  withCompletionBlock:(void (^)(void))completionBlock
+{
+	HLSHistoricLogViewContext *context = [self contextForView:viewId];
+	[context performBlockAndWait:^{
+		NSFetchRequest *request = [self _fetchRequestForView:viewId fetchLimit:0 limitToDate:nil resultType:NSManagedObjectResultType];
+		NSArray *rows = [context executeFetchRequest:request error:NULL];
+		if (rows == nil || lines.count != anchors.count) return;
+
+		NSSet *existing = [NSSet setWithArray:[rows valueForKey:@"logLineUniqueIdentifier"]];
+		NSMutableSet *known = [existing mutableCopy];
+		NSMutableDictionary<NSString *, NSMutableArray *> *groups = [NSMutableDictionary dictionary];
+		for (NSUInteger i = 0; i < lines.count; i++) {
+			TVCLogLineXPC *line = lines[i];
+			if (![line.viewIdentifier isEqualToString:viewId] || [known containsObject:line.uniqueIdentifier]) continue;
+			[known addObject:line.uniqueIdentifier];
+			NSManagedObject *row = [NSEntityDescription insertNewObjectForEntityForName:@"LogLine2" inManagedObjectContext:context];
+			[row setValue:viewId forKey:@"logLineViewIdentifier"];
+			[row setValue:line.data forKey:@"logLineData"];
+			[row setValue:line.uniqueIdentifier forKey:@"logLineUniqueIdentifier"];
+			[row setValue:@(line.sessionIdentifier) forKey:@"sessionIdentifier"];
+			/* Imported rows are eligible for the current document's historic fetch. */
+			[row setValue:@0 forKey:@"entryCreationDate"];
+			/* A live row may still be waiting in the app’s print queue. */
+			NSString *anchor = [existing containsObject:anchors[i]] ? anchors[i] : @"";
+			if (groups[anchor] == nil) groups[anchor] = [NSMutableArray array];
+			[groups[anchor] addObject:row];
+		}
+		if (groups.count == 0) return;
+
+		/* Keep native order (even if server timestamps run backwards). Allocate
+		   consecutive identifiers so the existing before/after paging still works. */
+		NSMutableArray *ordered = [NSMutableArray array];
+		NSMutableArray *tail = groups[@""];
+		[groups removeObjectForKey:@""];
+		for (NSManagedObject *row in rows) {
+			NSString *key = [row valueForKey:@"logLineUniqueIdentifier"];
+			if (groups[key]) {
+				[ordered addObjectsFromArray:groups[key]];
+				[groups removeObjectForKey:key];
+			}
+			if (tail && [[row valueForKey:@"entryCreationDate"] doubleValue] >= date.timeIntervalSince1970) {
+				[ordered addObjectsFromArray:tail];
+				tail = nil;
+			}
+			[ordered addObject:row];
+		}
+		if (tail) [ordered addObjectsFromArray:tail];
+		NSUInteger identifier = 0;
+		for (NSManagedObject *row in ordered) {
+			NSNumber *position = @(++identifier);
+			if (![[row valueForKey:@"entryIdentifier"] isEqual:position]) [row setValue:position forKey:@"entryIdentifier"];
+		}
+		context.hls_newestIdentifier = identifier;
+		context.hls_totalLineCount = identifier;
+		[self scheduleResizeInViewContext:context];
+	}];
+	completionBlock();
 }
 
 - (void)writeLogLine:(TVCLogLineXPC *)logLine

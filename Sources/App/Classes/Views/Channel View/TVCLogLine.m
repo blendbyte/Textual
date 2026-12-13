@@ -89,6 +89,26 @@ DESIGNATED_INITIALIZER_EXCEPTION_BODY_END
 	return nil;
 }
 
++ (instancetype)transcriptLineWithIdentifier:(NSString *)identifier date:(NSDate *)date
+                                 messageBody:(NSString *)body nickname:(nullable NSString *)nickname
+                                    lineType:(TVCLogLineType)lineType
+{
+	TVCLogLine *line = [self new];
+	line->_uniqueIdentifier = [identifier copy];
+	line->_sessionIdentifier = 0;
+	line->_receivedAt = [date copy];
+	line->_messageBody = [body copy];
+	line->_nickname = [nickname copy];
+	line->_lineType = lineType;
+	[line computeNicknameColorStyle];
+	return line;
+}
+
+- (BOOL)isTranscriptLine
+{
+	return [self.uniqueIdentifier hasPrefix:@"transcript-"];
+}
+
 + (nullable TVCLogLine *)logLineFromXPCObject:(TVCLogLineXPC *)xpcObject
 {
 	NSParameterAssert(xpcObject != nil);
@@ -182,7 +202,7 @@ DESIGNATED_INITIALIZER_EXCEPTION_BODY_END
 
 - (void)populateDefaultSessionIdentifier
 {
-	if (self->_sessionIdentifier != 0) {
+	if (self->_sessionIdentifier != 0 || self.isTranscriptLine) {
 		return;
 	}
 

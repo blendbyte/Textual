@@ -55,7 +55,9 @@
 #import "TLOLinkParser.h"
 #import "TLOLocalization.h"
 #import "TVCLogViewPrivate.h"
-#import "TVCLogLine.h"
+#import "TVCLogLinePrivate.h"
+#import "TLOTranscriptHistory.h"
+#import "TLOFileLoggerPrivate.h"
 #import "TVCLogRenderer.h"
 #import "TVCLogControllerHistoricLogFilePrivate.h"
 #import "TVCLogControllerInlineMediaServicePrivate.h"
@@ -84,6 +86,9 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) BOOL terminating;
 @property (nonatomic, assign) BOOL historyLoadedForFirstTime;
 @property (nonatomic, assign) BOOL reloadingHistory;
+@property (nonatomic) NSUInteger historyGeneration;
+@property (nonatomic, strong, nullable) TLOTranscriptHistory *openingTranscript;
+@property (nonatomic, strong) NSMutableArray<TVCLogLine *> *pendingLogLines;
 @property (nonatomic, assign) BOOL reloadingTheme;
 @property (nonatomic, assign) BOOL historyLoaded;
 @property (nonatomic, assign) NSInteger activeLineCount;
@@ -165,6 +170,10 @@ NSString * const TVCLogControllerViewFinishedLoadingNotification = @"TVCLogContr
 	self.encrypted = self.associatedChannel.encryptionStateIsEncrypted;
 #endif
 
+	if (!self.encrypted && !self.associatedChannel.isUtility && [self shouldRestoreHistory]) {
+		self.openingTranscript = [[TLOTranscriptHistory alloc] initWithItem:self.associatedItem];
+	}
+	self.pendingLogLines = [NSMutableArray array];
 	self.highlightedLineNumbers	= [NSMutableArray new];
 
 	self.jumpToLineCallbacks = [NSCache new];
@@ -464,21 +473,13 @@ NSString * const TVCLogControllerViewFinishedLoadingNotification = @"TVCLogContr
 #pragma mark -
 #pragma mark Reload Scrollback
 
-- (void)appendHistoricMessageFragment:(NSString *)html withLineNumbers:(NSArray<NSString *> *)lineNumbers isReload:(BOOL)isReload
-{
-	NSParameterAssert(html != nil);
-
-	[self _evaluateFunction:@"_Textual.documentBodyAppendHistoric" withArguments:@[html, lineNumbers, @(isReload)]];
-}
-
-/* reloadOldLines: is supposed to be called from inside a queue. */
-- (void)reloadOldLines:(NSArray<TVCLogLine *> *)oldLines isReload:(BOOL)isReload
+- (void)reloadOldLines:(NSArray<TVCLogLine *> *)oldLines notifyPlugins:(BOOL)notifyPlugins
 {
 	NSParameterAssert(oldLines != nil);
 
 	NSMutableArray<NSString *> *lineNumbers = [NSMutableArray array];
 
-	NSMutableString *patchedAppend = [NSMutableString string];
+	NSMutableArray<NSString *> *fragments = [NSMutableArray arrayWithCapacity:oldLines.count];
 
 	NSMutableArray<THOPluginDidPostNewMessageConcreteObject *> *pluginObjects = nil;
 
@@ -494,7 +495,7 @@ NSString * const TVCLogControllerViewFinishedLoadingNotification = @"TVCLogContr
 			continue;
 		}
 
-		[patchedAppend appendString:html];
+		[fragments addObject:html];
 
 		/* Record information about rendering */
 		NSString *lineNumber = logLine.uniqueIdentifier;
@@ -504,7 +505,7 @@ NSString * const TVCLogControllerViewFinishedLoadingNotification = @"TVCLogContr
 		/* Add reference to plugin concrete object */
 		THOPluginDidPostNewMessageConcreteObject *pluginObject = resultInfo[@"pluginConcreteObject"];
 
-		if (pluginObject) {
+		if (notifyPlugins && pluginObject) {
 			if (pluginObjects == nil) {
 				pluginObjects = [NSMutableArray array];
 			}
@@ -523,7 +524,7 @@ NSString * const TVCLogControllerViewFinishedLoadingNotification = @"TVCLogContr
 	}
 
 	/* Render the result in WebKit */
-	[self appendHistoricMessageFragment:patchedAppend withLineNumbers:lineNumbers isReload:isReload];
+	[self _evaluateFunction:@"_Textual.mergeHistoricLines" withArguments:@[fragments, lineNumbers]];
 
 	/* Inform plugins of new content */
 	for (THOPluginDidPostNewMessageConcreteObject *pluginObject in pluginObjects) {
@@ -548,23 +549,29 @@ NSString * const TVCLogControllerViewFinishedLoadingNotification = @"TVCLogContr
 
 - (void)reloadHistory
 {
-	if (self.terminating) {
+	[self reloadHistoryFromMenu:NO];
+}
+
+- (void)reloadTranscriptLogs
+{
+	[self reloadHistoryFromMenu:YES];
+}
+
+- (BOOL)shouldRestoreHistory
+{
+	return [TPCPreferences reloadScrollbackOnLaunch] &&
+		(!self.associatedChannel.isPrivateMessage || [TPCPreferences rememberServerListQueryStates]);
+}
+
+- (void)reloadHistoryFromMenu:(BOOL)manual
+{
+	if (self.terminating || (!manual && self.reloadingHistory)) {
 		return;
 	}
 
 	BOOL firstTimeLoadingHistory = (self.historyLoadedForFirstTime == NO);
 
-	IRCChannel *channel = self.associatedChannel;
-
-	if (
-		/* 1 */ self.encrypted ||
-		/* 2 */ (firstTimeLoadingHistory &&
-				 [TPCPreferences reloadScrollbackOnLaunch] == NO) ||
-		/* 3 */  channel.isUtility ||
-		/* 4 */ (firstTimeLoadingHistory &&
-				 channel.isPrivateMessage &&
-				 [TPCPreferences rememberServerListQueryStates] == NO))
-	{
+	if (self.encrypted || self.associatedChannel.isUtility || (!manual && firstTimeLoadingHistory && ![self shouldRestoreHistory])) {
 		self.historyLoadedForFirstTime = YES;
 
 		self.historyLoaded = YES;
@@ -575,12 +582,24 @@ NSString * const TVCLogControllerViewFinishedLoadingNotification = @"TVCLogContr
 	} else {
 		BOOL lazyLoadHistory = [RZUserDefaults() boolForKey:@"Optimizations -> Load History Lazily"];
 
-		if (lazyLoadHistory && self.visible == NO) {
+		if (!manual && lazyLoadHistory && self.visible == NO) {
 			return;
 		}
 	}
 
 	self.reloadingHistory = YES;
+	NSUInteger generation = ++self.historyGeneration;
+	TLOTranscriptHistory *snapshot = nil;
+	if (manual || firstTimeLoadingHistory) {
+		snapshot = (manual ? nil : self.openingTranscript);
+		if (snapshot == nil || ![snapshot.directory isEqualToString:[TLOFileLogger writePathForItem:self.associatedItem]]) {
+			snapshot = [[TLOTranscriptHistory alloc] initWithItem:self.associatedItem];
+		}
+	}
+	NSArray *pending;
+	@synchronized(self.pendingLogLines) {
+		pending = (snapshot == self.openingTranscript ? @[] : [self.pendingLogLines copy]);
+	}
 
 	void (^reloadBlock)(NSArray *) = ^(NSArray<TVCLogLine *> *objects) {
 		TVCLogLine *lastLine = objects.lastObject;
@@ -592,13 +611,17 @@ NSString * const TVCLogControllerViewFinishedLoadingNotification = @"TVCLogContr
 			self.lastLine = lastLine;
 		}
 
-		if (firstTimeLoadingHistory) {
-			NSString *newestLineNumber = lastLine.uniqueIdentifier;
-
-			self.newestLineNumberFromPreviousSession = newestLineNumber;
+		if ((firstTimeLoadingHistory || manual) && self.newestLineNumberFromPreviousSession == nil) {
+			/* Place the theme's session divider before the first live message. */
+			for (TVCLogLine *line in objects) {
+				if (line.fromCurrentSession && !line.isTranscriptLine) {
+					break;
+				}
+				self.newestLineNumberFromPreviousSession = line.uniqueIdentifier;
+			}
 		}
 
-		[self reloadOldLines:objects isReload:(firstTimeLoadingHistory == NO)];
+		[self reloadOldLines:objects notifyPlugins:!manual];
 
 		self.reloadingHistory = NO;
 
@@ -610,21 +633,55 @@ NSString * const TVCLogControllerViewFinishedLoadingNotification = @"TVCLogContr
 		[self.backingView redrawViewIfNeeded];
 	};
 
+	NSDate *viewDate = [NSDate dateWithTimeIntervalSince1970:self.viewLoadedTimestamp];
+	IRCTreeItem *item = self.associatedItem;
+	NSUInteger limit = MAX(100, [TPCPreferences scrollbackSaveLimit]);
+	TVCLogControllerHistoricLogFile *history = TVCLogControllerHistoricLogSharedInstance();
+	BOOL (^current)(void) = ^BOOL {
+		if (self.terminating || self.historyGeneration != generation) {
+			return NO;
+		}
+		if (self.encrypted) {
+			self.reloadingHistory = NO;
+			self.historyLoaded = YES;
+			self.historyLoadedForFirstTime = YES;
+			[self notifyViewFinishedLoadingHistory];
+			return NO;
+		}
+		return YES;
+	};
+	void (^display)(void) = ^{
+		[history fetchEntriesForItem:item ascending:NO fetchLimit:100 limitToDate:(manual ? nil : viewDate)
+				 withCompletionBlock:^(NSArray<TVCLogLine *> *entries) {
+			dispatch_async(dispatch_get_main_queue(), ^{
+				if (current()) reloadBlock(entries.reverseObjectEnumerator.allObjects);
+			});
+		}];
+	};
+
 	TVCLogControllerPrintingBlock operationBlock = ^(id operation) {
-		NSDate *limitToDate = [NSDate dateWithTimeIntervalSince1970:self.viewLoadedTimestamp];
-
-		[TVCLogControllerHistoricLogSharedInstance()
-		 fetchEntriesForItem:self.associatedItem
-				   ascending:NO
-				  fetchLimit:100
-				 limitToDate:limitToDate
-		 withCompletionBlock:^(NSArray<TVCLogLine *> *objects) {
-				if ([operation isCancelled]) {
-					return;
-				}
-
-				reloadBlock(objects.reverseObjectEnumerator.allObjects);
-		 }];
+		NSArray *lines = [snapshot readLastLines:limit];
+		dispatch_async(dispatch_get_main_queue(), ^{
+			if ([operation isCancelled] || !current()) return;
+			if (lines.count == 0 || ![snapshot.directory isEqualToString:[TLOFileLogger writePathForItem:item]]) {
+				display();
+				return;
+			}
+			[history fetchEntriesForItem:item ascending:NO fetchLimit:limit limitToDate:snapshot.snapshotDate
+					 withCompletionBlock:^(NSArray<TVCLogLine *> *entries) {
+				dispatch_async(dispatch_get_main_queue(), ^{
+					if (!current()) return;
+					[history mergeTranscriptLines:lines withCache:entries.reverseObjectEnumerator.allObjects
+						pending:pending forItem:item beforeDate:snapshot.snapshotDate ifCurrent:^BOOL {
+							return current() && [snapshot.directory isEqualToString:[TLOFileLogger writePathForItem:item]];
+						} completion:^{
+							dispatch_async(dispatch_get_main_queue(), ^{
+								if (current()) display();
+							});
+						}];
+				});
+			}];
+		});
 	};
 
 	_enqueueBlockStandalone(operationBlock)
@@ -982,6 +1039,10 @@ NSString * const TVCLogControllerViewFinishedLoadingNotification = @"TVCLogContr
 
 - (void)clearWithReset:(BOOL)clearWithReset
 {
+	self.historyGeneration++;
+	@synchronized(self.pendingLogLines) {
+		[self.pendingLogLines removeAllObjects];
+	}
 	if (self.terminating) {
 		return;
 	}
@@ -989,6 +1050,7 @@ NSString * const TVCLogControllerViewFinishedLoadingNotification = @"TVCLogContr
 	[self.printingQueue cancelOperationsForViewController:self];
 
 	if (clearWithReset) {
+		self.historyLoadedForFirstTime = YES;
 		[self historicLogResetChannel];
 	}
 
@@ -1210,6 +1272,9 @@ NSString * const TVCLogControllerViewFinishedLoadingNotification = @"TVCLogContr
 	}
 
 	self.lastLine = logLine;
+	@synchronized(self.pendingLogLines) {
+		[self.pendingLogLines addObject:logLine];
+	}
 
 	TVCLogControllerPrintingBlock printBlock = ^(id operation) {
 		NSDictionary<NSString *, id> *resultInfo = nil;
@@ -1217,6 +1282,9 @@ NSString * const TVCLogControllerViewFinishedLoadingNotification = @"TVCLogContr
 		NSString *html = [self renderLogLine:logLine resultInfo:&resultInfo];
 
 		if (html == nil) {
+			@synchronized(self.pendingLogLines) {
+				[self.pendingLogLines removeObjectIdenticalTo:logLine];
+			}
 			LogToConsoleError("Failed to render log line %{public}@", logLine.description);
 
 			return;
@@ -1233,6 +1301,9 @@ NSString * const TVCLogControllerViewFinishedLoadingNotification = @"TVCLogContr
 		THOPluginDidPostNewMessageConcreteObject *pluginObject = resultInfo[@"pluginConcreteObject"];
 
 		XRPerformBlockAsynchronouslyOnMainQueue(^{
+			@synchronized(self.pendingLogLines) {
+				[self.pendingLogLines removeObjectIdenticalTo:logLine];
+			}
 			if (self.terminating) {
 				return;
 			}
@@ -1422,7 +1493,7 @@ NSString * const TVCLogControllerViewFinishedLoadingNotification = @"TVCLogContr
 		classAttribute = @"event";
 	}
 
-	templateAttributes[@"lineClassAttribute"] = classAttribute;
+	templateAttributes[@"lineClassAttribute"] = logLine.isTranscriptLine ? [classAttribute stringByAppendingString:@" historic"] : classAttribute;
 
 	// ---- //
 
@@ -1483,7 +1554,7 @@ NSString * const TVCLogControllerViewFinishedLoadingNotification = @"TVCLogContr
 	if (resultInfoTemp) {
 		resultInfoTemp[@"processInlineMedia"] = @(inlineMedia);
 
-		if ([sharedPluginManager() supportsFeature:THOPluginItemSupportedFeatureNewMessagePostedEvent]) {
+		if (!logLine.isTranscriptLine && [sharedPluginManager() supportsFeature:THOPluginItemSupportedFeatureNewMessagePostedEvent]) {
 			NSArray<AHHyperlinkScannerResult *> *listOfLinks = rendererResults[TVCLogRendererResultsListOfLinksInBodyAttribute];
 
 			 THOPluginDidPostNewMessageConcreteObject *pluginConcreteObject =

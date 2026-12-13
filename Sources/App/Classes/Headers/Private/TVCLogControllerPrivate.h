@@ -56,6 +56,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)clearBackingView;
 
 - (void)reloadTheme;
+- (void)reloadTranscriptLogs;
 
 - (void)print:(TVCLogLine *)logLine;
 - (void)print:(TVCLogLine *)logLine completionBlock:(nullable TVCLogControllerPrintOperationCompletionBlock)completionBlock;
