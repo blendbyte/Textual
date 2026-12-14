@@ -84,19 +84,21 @@ typedef NS_ENUM(NSUInteger, HLSHistoricLogUniqueIdentifierFetchType)
 	self.maximumLineCount = 100;
 }
 
-- (void)_resetDatabaseFilename
+- (NSString *)_resetDatabaseFilename
 {
 	NSString *filename = [NSString stringWithFormat:@"logControllerHistoricLog_%@.sqlite", [NSString stringWithUUID]];
 
 	[RZUserDefaults() setObject:filename forKey:@"TVCLogControllerHistoricLogFileSavePath_v3"];
+
+	return filename;
 }
 
 - (NSString *)_databaseSaveFilename
 {
 	NSString *filename = [RZUserDefaults() objectForKey:@"TVCLogControllerHistoricLogFileSavePath_v3"];
 
-	if (filename == nil) {
-		[self _resetDatabaseFilename];
+	if (filename.length == 0) {
+		return [self _resetDatabaseFilename];
 	}
 
 	return filename;
