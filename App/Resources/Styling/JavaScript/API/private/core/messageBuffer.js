@@ -659,6 +659,16 @@ _MessageBuffer.insertMessagesLoadedDuringScroll = function(requestPayload) /* PR
 
 	console.log("Request to load messages for " + line.id + " returned " + renderedMessagesCount + " results");
 
+	/* New lines trimmed the line they belong next to away while they loaded
+	 (a busy channel's joins and quits): inserting next to it threw, and put
+	 anywhere else they would leave a gap. They are dropped; the next request
+	 starts from the line now at that end. */
+	if (MessageBuffer.bufferElement().contains(line) === false) {
+		console.log("Dropped the messages loaded next to " + line.id + ": it left the buffer");
+
+		return;
+	}
+
 	var wasScrolledToBottom = TextualScroller.isScrolledToBottom();
 
 	if (renderedMessagesCount > 0) {
