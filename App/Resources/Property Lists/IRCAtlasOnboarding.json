@@ -1,6 +1,6 @@
 {
     "schema_version": 1,
-    "generated_at": "2026-12-12T01:00:04Z",
+    "generated_at": "2026-12-14T01:00:04Z",
     "license": "CC-BY-4.0",
     "attribution": "IRC Atlas",
     "tags": [
@@ -126,8 +126,8 @@
                 "rizon",
                 "efnet",
                 "cyberirc",
-                "global-irc-eu",
                 "freenode",
+                "global-irc-eu",
                 "flexchat",
                 "hackint",
                 "simosnap",
@@ -138,6 +138,7 @@
                 "snoonet",
                 "virtualife",
                 "shelltalk",
+                "chattersnet",
                 "soyle-net",
                 "tilde-chat",
                 "mavra-net",
@@ -157,14 +158,14 @@
                 "epiknet",
                 "chatlounge",
                 "darkmyst",
-                "darkworld",
                 "wetfish",
-                "azzurra",
+                "darkworld",
                 "pissnet",
+                "azzurra",
                 "lunarirc",
                 "newnet",
-                "austnet",
                 "librairc",
+                "austnet",
                 "german-elite",
                 "mansionnet",
                 "technet",
@@ -172,9 +173,9 @@
                 "retronode",
                 "lizardirc",
                 "soylentnews",
-                "ouchnet",
                 "techrights",
                 "chatspike",
+                "ouchnet",
                 "chatnplay"
             ]
         },
@@ -183,15 +184,15 @@
             "name": "Regional communities",
             "networks": [
                 "hybridirc",
-                "skychatz",
                 "chatlife",
+                "skychatz",
                 "ircnet",
                 "undernet",
                 "efesnet",
                 "cyberirc",
                 "dalnet",
-                "quakenet",
                 "flexchat",
+                "quakenet",
                 "ayochat",
                 "chathispano",
                 "ptirc",
@@ -210,8 +211,8 @@
                 "ircnet2",
                 "chatlounge",
                 "darkworld",
-                "austnet",
                 "librairc",
+                "austnet",
                 "chaat"
             ]
         },
@@ -285,8 +286,8 @@
                 "en"
             ],
             "activity": {
-                "users": 30679,
-                "channels": 22482
+                "users": 30620,
+                "channels": 22434
             },
             "connection": {
                 "host": "irc.libera.chat",
@@ -360,8 +361,8 @@
                 "sr"
             ],
             "activity": {
-                "users": 21430,
-                "channels": 466
+                "users": 21544,
+                "channels": 505
             },
             "connection": {
                 "host": "irc.hybridirc.com",
@@ -422,80 +423,6 @@
             ]
         },
         {
-            "id": "skychatz",
-            "name": "SkyChatz",
-            "logo_url": null,
-            "description": "A general chat network founded in 2008, where many users gather in Malaysian state and city channels, alongside general chat, games and music.",
-            "tags": [
-                "regional"
-            ],
-            "languages": [
-                "en",
-                "ms"
-            ],
-            "activity": {
-                "users": 18245,
-                "channels": 468
-            },
-            "connection": {
-                "host": "irc.skychatz.org",
-                "port": 6668,
-                "tls": false,
-                "certificate_valid": null,
-                "url": "irc://irc.skychatz.org:6668"
-            },
-            "sasl": true,
-            "website_url": "https://java.skychatz.org",
-            "registration_url": null,
-            "featured_channels": [
-                {
-                    "name": "#kampung",
-                    "reason": "A general chat room that invites newcomers to meet people and have fun.",
-                    "users": 1297,
-                    "tags": [
-                        "general"
-                    ],
-                    "language": "en"
-                },
-                {
-                    "name": "#KualaLumpur",
-                    "reason": "A busy city channel for Malaysian users, with a welcome message pointing to the network's commands.",
-                    "users": 1688,
-                    "tags": [
-                        "regional"
-                    ],
-                    "language": "en"
-                },
-                {
-                    "name": "#johor",
-                    "reason": "A busy regional channel for Malaysian users with bot commands and a help command to get started.",
-                    "users": 841,
-                    "tags": [
-                        "regional"
-                    ],
-                    "language": "en"
-                },
-                {
-                    "name": "#turkey",
-                    "reason": "A busy channel for Turkish-speaking users on the network.",
-                    "users": 1074,
-                    "tags": [
-                        "regional"
-                    ],
-                    "language": "en"
-                },
-                {
-                    "name": "#SCFM",
-                    "reason": "The network's radio channel for music, with a stream link in its topic.",
-                    "users": 1025,
-                    "tags": [
-                        "art-music"
-                    ],
-                    "language": "ms"
-                }
-            ]
-        },
-        {
             "id": "chatlife",
             "name": "ChatLife",
             "logo_url": "https://www.ircatlas.org/images/networks/chatlife.webp",
@@ -511,8 +438,8 @@
                 "ml"
             ],
             "activity": {
-                "users": 17911,
-                "channels": 86
+                "users": 20010,
+                "channels": 87
             },
             "connection": {
                 "host": "irc.chatlife.net",
@@ -573,6 +500,80 @@
             ]
         },
         {
+            "id": "skychatz",
+            "name": "SkyChatz",
+            "logo_url": null,
+            "description": "A general chat network founded in 2008, where many users gather in Malaysian state and city channels, alongside general chat, games and music.",
+            "tags": [
+                "regional"
+            ],
+            "languages": [
+                "en",
+                "ms"
+            ],
+            "activity": {
+                "users": 18552,
+                "channels": 480
+            },
+            "connection": {
+                "host": "irc.skychatz.org",
+                "port": 6668,
+                "tls": false,
+                "certificate_valid": null,
+                "url": "irc://irc.skychatz.org:6668"
+            },
+            "sasl": true,
+            "website_url": "https://java.skychatz.org",
+            "registration_url": null,
+            "featured_channels": [
+                {
+                    "name": "#kampung",
+                    "reason": "A general chat room that invites newcomers to meet people and have fun.",
+                    "users": 1297,
+                    "tags": [
+                        "general"
+                    ],
+                    "language": "en"
+                },
+                {
+                    "name": "#KualaLumpur",
+                    "reason": "A busy city channel for Malaysian users, with a welcome message pointing to the network's commands.",
+                    "users": 1688,
+                    "tags": [
+                        "regional"
+                    ],
+                    "language": "en"
+                },
+                {
+                    "name": "#johor",
+                    "reason": "A busy regional channel for Malaysian users with bot commands and a help command to get started.",
+                    "users": 841,
+                    "tags": [
+                        "regional"
+                    ],
+                    "language": "en"
+                },
+                {
+                    "name": "#turkey",
+                    "reason": "A busy channel for Turkish-speaking users on the network.",
+                    "users": 1074,
+                    "tags": [
+                        "regional"
+                    ],
+                    "language": "en"
+                },
+                {
+                    "name": "#SCFM",
+                    "reason": "The network's radio channel for music, with a stream link in its topic.",
+                    "users": 1025,
+                    "tags": [
+                        "art-music"
+                    ],
+                    "language": "ms"
+                }
+            ]
+        },
+        {
             "id": "ircnet",
             "name": "IRCnet",
             "logo_url": null,
@@ -588,8 +589,8 @@
                 "fi"
             ],
             "activity": {
-                "users": 16814,
-                "channels": 9084
+                "users": 16682,
+                "channels": 9043
             },
             "connection": {
                 "host": "open.ircnet.net",
@@ -661,8 +662,8 @@
                 "mk"
             ],
             "activity": {
-                "users": 16522,
-                "channels": 5519
+                "users": 16667,
+                "channels": 5489
             },
             "connection": {
                 "host": "irc.undernet.org",
@@ -736,8 +737,8 @@
                 "tr"
             ],
             "activity": {
-                "users": 15642,
-                "channels": 545
+                "users": 16371,
+                "channels": 848
             },
             "connection": {
                 "host": "irc.efes.net",
@@ -810,8 +811,8 @@
                 "en"
             ],
             "activity": {
-                "users": 13327,
-                "channels": 3930
+                "users": 13431,
+                "channels": 3934
             },
             "connection": {
                 "host": "irc.oftc.net",
@@ -887,8 +888,8 @@
                 "de"
             ],
             "activity": {
-                "users": 9372,
-                "channels": 6606
+                "users": 9361,
+                "channels": 6639
             },
             "connection": {
                 "host": "irc.rizon.net",
@@ -963,8 +964,8 @@
                 "pt"
             ],
             "activity": {
-                "users": 8348,
-                "channels": 5663
+                "users": 8344,
+                "channels": 5654
             },
             "connection": {
                 "host": "irc.efnet.org",
@@ -1034,8 +1035,8 @@
                 "tr"
             ],
             "activity": {
-                "users": 7241,
-                "channels": 75
+                "users": 7276,
+                "channels": 83
             },
             "connection": {
                 "host": "irc.cyberirc.org",
@@ -1108,8 +1109,8 @@
                 "id"
             ],
             "activity": {
-                "users": 6598,
-                "channels": 3550
+                "users": 6571,
+                "channels": 3581
             },
             "connection": {
                 "host": "irc.dal.net",
@@ -1170,63 +1171,6 @@
             ]
         },
         {
-            "id": "global-irc-eu",
-            "name": "Global-Irc.Eu",
-            "logo_url": null,
-            "description": "A community IRC network for general chat, technology and gaming, with game-related channels in English and Dutch.",
-            "tags": [
-                "gaming",
-                "general"
-            ],
-            "languages": [
-                "en",
-                "nl"
-            ],
-            "activity": {
-                "users": 6121,
-                "channels": 59
-            },
-            "connection": {
-                "host": "irc.global-irc.eu",
-                "port": 6697,
-                "tls": true,
-                "certificate_valid": false,
-                "url": "ircs://irc.global-irc.eu:6697"
-            },
-            "sasl": true,
-            "website_url": "https://global-irc.eu/",
-            "registration_url": null,
-            "featured_channels": [
-                {
-                    "name": "#chatarea",
-                    "reason": "It is described as the main channel of the network and a natural place to say hello.",
-                    "users": 13,
-                    "tags": [
-                        "general"
-                    ],
-                    "language": "en"
-                },
-                {
-                    "name": "#speelhal",
-                    "reason": "A Dutch-language games channel with bot-run games such as Texas Hold'em.",
-                    "users": 13,
-                    "tags": [
-                        "gaming"
-                    ],
-                    "language": "nl"
-                },
-                {
-                    "name": "#Eggdrop",
-                    "reason": "A channel for the Eggdrop IRC bot, with links to its documentation and development.",
-                    "users": 10,
-                    "tags": [
-                        "open-source"
-                    ],
-                    "language": "en"
-                }
-            ]
-        },
-        {
             "id": "freenode",
             "name": "Freenode",
             "logo_url": "https://www.ircatlas.org/images/networks/freenode.webp",
@@ -1241,8 +1185,8 @@
                 "en"
             ],
             "activity": {
-                "users": 5793,
-                "channels": 7886
+                "users": 5722,
+                "channels": 7889
             },
             "connection": {
                 "host": "chat.freenode.net",
@@ -1303,73 +1247,57 @@
             ]
         },
         {
-            "id": "quakenet",
-            "name": "QuakeNet",
-            "logo_url": "https://www.ircatlas.org/images/networks/quakenet.webp",
-            "description": "A general-purpose IRC network started in 1997 for Quakeworld players, now home to gaming channels alongside regional, Linux and general chat communities.",
+            "id": "global-irc-eu",
+            "name": "Global-Irc.Eu",
+            "logo_url": null,
+            "description": "A community IRC network for general chat, technology and gaming, with game-related channels in English and Dutch.",
             "tags": [
                 "gaming",
-                "regional"
+                "general"
             ],
             "languages": [
                 "en",
-                "fi"
+                "nl"
             ],
             "activity": {
-                "users": 5351,
-                "channels": 5536
+                "users": 5537,
+                "channels": 60
             },
             "connection": {
-                "host": "irc.quakenet.org",
-                "port": 6667,
-                "tls": false,
-                "certificate_valid": null,
-                "url": "irc://irc.quakenet.org:6667"
+                "host": "irc.global-irc.eu",
+                "port": 6697,
+                "tls": true,
+                "certificate_valid": false,
+                "url": "ircs://irc.global-irc.eu:6697"
             },
-            "sasl": false,
-            "website_url": "https://www.quakenet.org/",
-            "registration_url": "https://www.quakenet.org/help/q/how-to-register-an-account-with-q",
+            "sasl": true,
+            "website_url": "https://global-irc.eu/",
+            "registration_url": null,
             "featured_channels": [
                 {
-                    "name": "#Quakenet",
-                    "reason": "The network's welcome channel, with pointers to where newcomers can find support.",
-                    "users": 95,
+                    "name": "#chatarea",
+                    "reason": "It is described as the main channel of the network and a natural place to say hello.",
+                    "users": 13,
                     "tags": [
                         "general"
                     ],
                     "language": "en"
                 },
                 {
-                    "name": "#linuxhelp",
-                    "reason": "A long-running channel where people ask Linux questions.",
-                    "users": 120,
-                    "tags": [
-                        "linux-bsd"
-                    ],
-                    "language": null
-                },
-                {
-                    "name": "#CS2",
-                    "reason": "A Counter-Strike 2 channel with news, live match info and bot commands.",
-                    "users": 69,
+                    "name": "#speelhal",
+                    "reason": "A Dutch-language games channel with bot-run games such as Texas Hold'em.",
+                    "users": 13,
                     "tags": [
                         "gaming"
                     ],
-                    "language": "en"
+                    "language": "nl"
                 },
                 {
-                    "name": "#qnet.quiz",
-                    "reason": "A casual trivia channel that starts a quiz with a simple command.",
-                    "users": 47,
-                    "tags": [],
-                    "language": "en"
-                },
-                {
-                    "name": "#anime",
-                    "reason": "A general chat channel for anime fans.",
-                    "users": 39,
+                    "name": "#Eggdrop",
+                    "reason": "A channel for the Eggdrop IRC bot, with links to its documentation and development.",
+                    "users": 10,
                     "tags": [
-                        "anime"
+                        "open-source"
                     ],
                     "language": "en"
                 }
@@ -1389,7 +1317,7 @@
                 "ms"
             ],
             "activity": {
-                "users": 5281,
+                "users": 5515,
                 "channels": 102
             },
             "connection": {
@@ -1450,6 +1378,79 @@
             ]
         },
         {
+            "id": "quakenet",
+            "name": "QuakeNet",
+            "logo_url": "https://www.ircatlas.org/images/networks/quakenet.webp",
+            "description": "A general-purpose IRC network started in 1997 for Quakeworld players, now home to gaming channels alongside regional, Linux and general chat communities.",
+            "tags": [
+                "gaming",
+                "regional"
+            ],
+            "languages": [
+                "en",
+                "fi"
+            ],
+            "activity": {
+                "users": 5342,
+                "channels": 5434
+            },
+            "connection": {
+                "host": "irc.quakenet.org",
+                "port": 6667,
+                "tls": false,
+                "certificate_valid": null,
+                "url": "irc://irc.quakenet.org:6667"
+            },
+            "sasl": false,
+            "website_url": "https://www.quakenet.org/",
+            "registration_url": "https://www.quakenet.org/help/q/how-to-register-an-account-with-q",
+            "featured_channels": [
+                {
+                    "name": "#Quakenet",
+                    "reason": "The network's welcome channel, with pointers to where newcomers can find support.",
+                    "users": 95,
+                    "tags": [
+                        "general"
+                    ],
+                    "language": "en"
+                },
+                {
+                    "name": "#linuxhelp",
+                    "reason": "A long-running channel where people ask Linux questions.",
+                    "users": 120,
+                    "tags": [
+                        "linux-bsd"
+                    ],
+                    "language": null
+                },
+                {
+                    "name": "#CS2",
+                    "reason": "A Counter-Strike 2 channel with news, live match info and bot commands.",
+                    "users": 69,
+                    "tags": [
+                        "gaming"
+                    ],
+                    "language": "en"
+                },
+                {
+                    "name": "#qnet.quiz",
+                    "reason": "A casual trivia channel that starts a quiz with a simple command.",
+                    "users": 47,
+                    "tags": [],
+                    "language": "en"
+                },
+                {
+                    "name": "#anime",
+                    "reason": "A general chat channel for anime fans.",
+                    "users": 39,
+                    "tags": [
+                        "anime"
+                    ],
+                    "language": "en"
+                }
+            ]
+        },
+        {
             "id": "hackint",
             "name": "hackint",
             "logo_url": "https://www.ircatlas.org/images/networks/hackint.webp",
@@ -1464,8 +1465,8 @@
                 "de"
             ],
             "activity": {
-                "users": 5126,
-                "channels": 1982
+                "users": 5171,
+                "channels": 1983
             },
             "connection": {
                 "host": "irc.hackint.org",
@@ -1537,8 +1538,8 @@
                 "id"
             ],
             "activity": {
-                "users": 3943,
-                "channels": 79
+                "users": 3938,
+                "channels": 82
             },
             "connection": {
                 "host": "irc.ayochat.or.id",
@@ -1603,8 +1604,8 @@
                 "gl"
             ],
             "activity": {
-                "users": 3082,
-                "channels": 1630
+                "users": 3162,
+                "channels": 1664
             },
             "connection": {
                 "host": "irc.chathispano.com",
@@ -1676,8 +1677,8 @@
                 "it"
             ],
             "activity": {
-                "users": 2976,
-                "channels": 585
+                "users": 2794,
+                "channels": 576
             },
             "connection": {
                 "host": "irc.simosnap.com",
@@ -1748,7 +1749,7 @@
             "languages": [],
             "activity": {
                 "users": 2389,
-                "channels": 1769
+                "channels": 1771
             },
             "connection": {
                 "host": "irc.link-net.org",
@@ -1843,14 +1844,14 @@
                 "ms"
             ],
             "activity": {
-                "users": 2038,
-                "channels": 344
+                "users": 2021,
+                "channels": 352
             },
             "connection": {
                 "host": "irc.kampungchat.org",
                 "port": 6697,
                 "tls": true,
-                "certificate_valid": true,
+                "certificate_valid": false,
                 "url": "ircs://irc.kampungchat.org:6697"
             },
             "sasl": true,
@@ -1916,8 +1917,8 @@
                 "en"
             ],
             "activity": {
-                "users": 1796,
-                "channels": 117
+                "users": 1800,
+                "channels": 116
             },
             "connection": {
                 "host": "irc.animefriends.moe",
@@ -1990,8 +1991,8 @@
                 "ru"
             ],
             "activity": {
-                "users": 1690,
-                "channels": 1323
+                "users": 1677,
+                "channels": 1243
             },
             "connection": {
                 "host": "irc.gamesurge.net",
@@ -2036,8 +2037,8 @@
                 "en"
             ],
             "activity": {
-                "users": 1580,
-                "channels": 642
+                "users": 1582,
+                "channels": 653
             },
             "connection": {
                 "host": "irc.synirc.net",
@@ -2111,8 +2112,8 @@
                 "es"
             ],
             "activity": {
-                "users": 1399,
-                "channels": 1697
+                "users": 1398,
+                "channels": 1701
             },
             "connection": {
                 "host": "irc.esper.net",
@@ -2260,14 +2261,14 @@
                 "en"
             ],
             "activity": {
-                "users": 1200,
-                "channels": 254
+                "users": 1203,
+                "channels": 255
             },
             "connection": {
                 "host": "irc.irc-nerds.net",
                 "port": 6697,
                 "tls": true,
-                "certificate_valid": true,
+                "certificate_valid": false,
                 "url": "ircs://irc.irc-nerds.net:6697"
             },
             "sasl": true,
@@ -2323,79 +2324,6 @@
             ]
         },
         {
-            "id": "snoonet",
-            "name": "Snoonet",
-            "logo_url": "https://www.ircatlas.org/images/networks/snoonet.webp",
-            "description": "An IRC network with channels tied to Reddit communities, where users gather for general chat alongside Linux, gaming, regional, music and science topics.",
-            "tags": [
-                "general"
-            ],
-            "languages": [
-                "en"
-            ],
-            "activity": {
-                "users": 1135,
-                "channels": 5598
-            },
-            "connection": {
-                "host": "irc.snoonet.org",
-                "port": 6697,
-                "tls": true,
-                "certificate_valid": true,
-                "url": "ircs://irc.snoonet.org:6697"
-            },
-            "sasl": true,
-            "website_url": "https://snoonet.org/",
-            "registration_url": null,
-            "featured_channels": [
-                {
-                    "name": "#snoonet",
-                    "reason": "The network's main welcome channel, where newcomers can chat and share feedback.",
-                    "users": 140,
-                    "tags": [
-                        "general"
-                    ],
-                    "language": "en"
-                },
-                {
-                    "name": "#casualconversation",
-                    "reason": "A relaxed general chat channel with clear rules and pointers to related channels.",
-                    "users": 83,
-                    "tags": [
-                        "general"
-                    ],
-                    "language": "en"
-                },
-                {
-                    "name": "#talk",
-                    "reason": "A place for more serious conversation that doesn't fit casual chat.",
-                    "users": 91,
-                    "tags": [
-                        "general"
-                    ],
-                    "language": "en"
-                },
-                {
-                    "name": "#linuxmasterrace",
-                    "reason": "An active channel for Linux fans and general banter.",
-                    "users": 122,
-                    "tags": [
-                        "linux-bsd"
-                    ],
-                    "language": "en"
-                },
-                {
-                    "name": "#games",
-                    "reason": "A gaming channel for talking about video games.",
-                    "users": 43,
-                    "tags": [
-                        "gaming"
-                    ],
-                    "language": "en"
-                }
-            ]
-        },
-        {
             "id": "darkfasel-net",
             "name": "darkfasel.net",
             "logo_url": null,
@@ -2409,8 +2337,8 @@
                 "en"
             ],
             "activity": {
-                "users": 1116,
-                "channels": 154
+                "users": 1174,
+                "channels": 156
             },
             "connection": {
                 "host": "irc.darkfasel.net",
@@ -2471,6 +2399,79 @@
             ]
         },
         {
+            "id": "snoonet",
+            "name": "Snoonet",
+            "logo_url": "https://www.ircatlas.org/images/networks/snoonet.webp",
+            "description": "An IRC network with channels tied to Reddit communities, where users gather for general chat alongside Linux, gaming, regional, music and science topics.",
+            "tags": [
+                "general"
+            ],
+            "languages": [
+                "en"
+            ],
+            "activity": {
+                "users": 1134,
+                "channels": 5601
+            },
+            "connection": {
+                "host": "irc.snoonet.org",
+                "port": 6697,
+                "tls": true,
+                "certificate_valid": true,
+                "url": "ircs://irc.snoonet.org:6697"
+            },
+            "sasl": true,
+            "website_url": "https://snoonet.org/",
+            "registration_url": null,
+            "featured_channels": [
+                {
+                    "name": "#snoonet",
+                    "reason": "The network's main welcome channel, where newcomers can chat and share feedback.",
+                    "users": 140,
+                    "tags": [
+                        "general"
+                    ],
+                    "language": "en"
+                },
+                {
+                    "name": "#casualconversation",
+                    "reason": "A relaxed general chat channel with clear rules and pointers to related channels.",
+                    "users": 83,
+                    "tags": [
+                        "general"
+                    ],
+                    "language": "en"
+                },
+                {
+                    "name": "#talk",
+                    "reason": "A place for more serious conversation that doesn't fit casual chat.",
+                    "users": 91,
+                    "tags": [
+                        "general"
+                    ],
+                    "language": "en"
+                },
+                {
+                    "name": "#linuxmasterrace",
+                    "reason": "An active channel for Linux fans and general banter.",
+                    "users": 122,
+                    "tags": [
+                        "linux-bsd"
+                    ],
+                    "language": "en"
+                },
+                {
+                    "name": "#games",
+                    "reason": "A gaming channel for talking about video games.",
+                    "users": 43,
+                    "tags": [
+                        "gaming"
+                    ],
+                    "language": "en"
+                }
+            ]
+        },
+        {
             "id": "virtualife",
             "name": "VirtuaLife",
             "logo_url": null,
@@ -2484,8 +2485,8 @@
                 "en"
             ],
             "activity": {
-                "users": 1079,
-                "channels": 256
+                "users": 1084,
+                "channels": 262
             },
             "connection": {
                 "host": "irc.virtualife.org",
@@ -2556,8 +2557,8 @@
                 "id"
             ],
             "activity": {
-                "users": 1035,
-                "channels": 209
+                "users": 1039,
+                "channels": 204
             },
             "connection": {
                 "host": "irc.allnetwork.org",
@@ -2631,8 +2632,8 @@
                 "en"
             ],
             "activity": {
-                "users": 954,
-                "channels": 495
+                "users": 966,
+                "channels": 503
             },
             "connection": {
                 "host": "shelltalk.net",
@@ -2696,6 +2697,7 @@
             "logo_url": "https://www.ircatlas.org/images/networks/chattersnet.webp",
             "description": "A Dutch IRC network founded in 2022, where users mostly gather in channels for online radio stations and their DJs, including some Turkish stations.",
             "tags": [
+                "general",
                 "art-music"
             ],
             "languages": [
@@ -2703,8 +2705,8 @@
                 "tr"
             ],
             "activity": {
-                "users": 853,
-                "channels": 267
+                "users": 875,
+                "channels": 275
             },
             "connection": {
                 "host": "irc.chattersnet.nl",
@@ -2720,7 +2722,7 @@
                 {
                     "name": "#Chattersnet",
                     "reason": "The network's general channel, a natural place to say hello and ask questions.",
-                    "users": 16,
+                    "users": 15,
                     "tags": [
                         "general"
                     ],
@@ -2729,14 +2731,16 @@
                 {
                     "name": "#RadioSamenwerking",
                     "reason": "A busy radio station channel that shows the current DJ in its topic.",
-                    "users": 42,
-                    "tags": [],
+                    "users": 55,
+                    "tags": [
+                        "general"
+                    ],
                     "language": "nl"
                 },
                 {
                     "name": "#HelpTR",
                     "reason": "A help channel for Turkish speakers, with staff who use translation tools.",
-                    "users": 13,
+                    "users": 14,
                     "tags": [
                         "general"
                     ],
@@ -2757,8 +2761,8 @@
                 "tr"
             ],
             "activity": {
-                "users": 822,
-                "channels": 70
+                "users": 841,
+                "channels": 73
             },
             "connection": {
                 "host": "irc.soyle.net",
@@ -2904,8 +2908,8 @@
                 "tr"
             ],
             "activity": {
-                "users": 696,
-                "channels": 100
+                "users": 697,
+                "channels": 96
             },
             "connection": {
                 "host": "irc.mavra.net",
@@ -2969,8 +2973,8 @@
                 "en"
             ],
             "activity": {
-                "users": 693,
-                "channels": 278
+                "users": 691,
+                "channels": 269
             },
             "connection": {
                 "host": "irc.slashnet.org",
@@ -3044,8 +3048,8 @@
                 "en"
             ],
             "activity": {
-                "users": 667,
-                "channels": 226
+                "users": 664,
+                "channels": 223
             },
             "connection": {
                 "host": "irc.bgirc.com",
@@ -3193,8 +3197,8 @@
                 "en"
             ],
             "activity": {
-                "users": 609,
-                "channels": 179
+                "users": 616,
+                "channels": 187
             },
             "connection": {
                 "host": "irc.orixon.org",
@@ -3260,7 +3264,7 @@
             ],
             "activity": {
                 "users": 553,
-                "channels": 500
+                "channels": 488
             },
             "connection": {
                 "host": "irc.euirc.net",
@@ -3324,8 +3328,8 @@
                 "tr"
             ],
             "activity": {
-                "users": 543,
-                "channels": 85
+                "users": 534,
+                "channels": 87
             },
             "connection": {
                 "host": "irc.sohbet.net",
@@ -3400,8 +3404,8 @@
                 "en"
             ],
             "activity": {
-                "users": 515,
-                "channels": 315
+                "users": 516,
+                "channels": 314
             },
             "connection": {
                 "host": "irc.geeknode.org",
@@ -3472,8 +3476,8 @@
                 "en"
             ],
             "activity": {
-                "users": 508,
-                "channels": 311
+                "users": 509,
+                "channels": 307
             },
             "connection": {
                 "host": "irc.ptnet.org",
@@ -3549,7 +3553,7 @@
                 "en"
             ],
             "activity": {
-                "users": 497,
+                "users": 498,
                 "channels": 21
             },
             "connection": {
@@ -3610,6 +3614,69 @@
             ]
         },
         {
+            "id": "twistednet",
+            "name": "TwistedNet",
+            "logo_url": null,
+            "description": "An IRC network, started in 2007, where English-speaking users gather in adult, programming, gaming and social channels.",
+            "tags": [
+                "programming",
+                "gaming"
+            ],
+            "languages": [
+                "en"
+            ],
+            "activity": {
+                "users": 489,
+                "channels": 139
+            },
+            "connection": {
+                "host": "irc.twistednet.org",
+                "port": 6697,
+                "tls": true,
+                "certificate_valid": true,
+                "url": "ircs://irc.twistednet.org:6697"
+            },
+            "sasl": true,
+            "website_url": "https://twistednet.org/",
+            "registration_url": null,
+            "featured_channels": [
+                {
+                    "name": "#Twisted",
+                    "reason": "The network's own channel and its busiest room, where adult chat is the main draw.",
+                    "users": 104,
+                    "tags": [],
+                    "language": "en"
+                },
+                {
+                    "name": "#dev",
+                    "reason": "A channel for programming and hacking talk among developers.",
+                    "users": 52,
+                    "tags": [
+                        "programming"
+                    ],
+                    "language": "en"
+                },
+                {
+                    "name": "#idlerpg",
+                    "reason": "Home of an idle role-playing game you join by registering a character with the bot.",
+                    "users": 14,
+                    "tags": [
+                        "gaming"
+                    ],
+                    "language": "en"
+                },
+                {
+                    "name": "#arcade",
+                    "reason": "A channel for playing quick chat games with other users.",
+                    "users": 17,
+                    "tags": [
+                        "gaming"
+                    ],
+                    "language": "en"
+                }
+            ]
+        },
+        {
             "id": "trendsohbet-com",
             "name": "TrendSohbet.Com",
             "logo_url": null,
@@ -3622,7 +3689,7 @@
                 "tr"
             ],
             "activity": {
-                "users": 472,
+                "users": 474,
                 "channels": 104
             },
             "connection": {
@@ -3684,69 +3751,6 @@
             ]
         },
         {
-            "id": "twistednet",
-            "name": "TwistedNet",
-            "logo_url": null,
-            "description": "An IRC network, started in 2007, where English-speaking users gather in adult, programming, gaming and social channels.",
-            "tags": [
-                "programming",
-                "gaming"
-            ],
-            "languages": [
-                "en"
-            ],
-            "activity": {
-                "users": 464,
-                "channels": 140
-            },
-            "connection": {
-                "host": "irc.twistednet.org",
-                "port": 6697,
-                "tls": true,
-                "certificate_valid": true,
-                "url": "ircs://irc.twistednet.org:6697"
-            },
-            "sasl": true,
-            "website_url": "https://twistednet.org/",
-            "registration_url": null,
-            "featured_channels": [
-                {
-                    "name": "#Twisted",
-                    "reason": "The network's own channel and its busiest room, where adult chat is the main draw.",
-                    "users": 104,
-                    "tags": [],
-                    "language": "en"
-                },
-                {
-                    "name": "#dev",
-                    "reason": "A channel for programming and hacking talk among developers.",
-                    "users": 52,
-                    "tags": [
-                        "programming"
-                    ],
-                    "language": "en"
-                },
-                {
-                    "name": "#idlerpg",
-                    "reason": "Home of an idle role-playing game you join by registering a character with the bot.",
-                    "users": 14,
-                    "tags": [
-                        "gaming"
-                    ],
-                    "language": "en"
-                },
-                {
-                    "name": "#arcade",
-                    "reason": "A channel for playing quick chat games with other users.",
-                    "users": 17,
-                    "tags": [
-                        "gaming"
-                    ],
-                    "language": "en"
-                }
-            ]
-        },
-        {
             "id": "allnightcafe",
             "name": "AllNightCafe",
             "logo_url": null,
@@ -3758,8 +3762,8 @@
                 "en"
             ],
             "activity": {
-                "users": 460,
-                "channels": 54
+                "users": 456,
+                "channels": 49
             },
             "connection": {
                 "host": "irc.allnightcafe.com",
@@ -3796,7 +3800,7 @@
                 "en"
             ],
             "activity": {
-                "users": 442,
+                "users": 447,
                 "channels": 197
             },
             "connection": {
@@ -3861,7 +3865,7 @@
                 "tr"
             ],
             "activity": {
-                "users": 439,
+                "users": 436,
                 "channels": 110
             },
             "connection": {
@@ -3934,8 +3938,8 @@
                 "fr"
             ],
             "activity": {
-                "users": 392,
-                "channels": 353
+                "users": 393,
+                "channels": 364
             },
             "connection": {
                 "host": "irc.mindforge.org",
@@ -4056,7 +4060,7 @@
                 "fr"
             ],
             "activity": {
-                "users": 367,
+                "users": 366,
                 "channels": 283
             },
             "connection": {
@@ -4115,7 +4119,7 @@
             ],
             "activity": {
                 "users": 358,
-                "channels": 121
+                "channels": 115
             },
             "connection": {
                 "host": "irc.brasirc.com.br",
@@ -4191,7 +4195,7 @@
             ],
             "activity": {
                 "users": 336,
-                "channels": 164
+                "channels": 166
             },
             "connection": {
                 "host": "irc.afternet.org",
@@ -4263,7 +4267,7 @@
                 "en"
             ],
             "activity": {
-                "users": 318,
+                "users": 320,
                 "channels": 55
             },
             "connection": {
@@ -4339,7 +4343,7 @@
             ],
             "activity": {
                 "users": 318,
-                "channels": 351
+                "channels": 357
             },
             "connection": {
                 "host": "irc.perl.org",
@@ -4415,7 +4419,7 @@
             ],
             "activity": {
                 "users": 309,
-                "channels": 210
+                "channels": 211
             },
             "connection": {
                 "host": "irc.2600.net",
@@ -4490,7 +4494,7 @@
             ],
             "activity": {
                 "users": 298,
-                "channels": 259
+                "channels": 260
             },
             "connection": {
                 "host": "irc.swiftirc.net",
@@ -4556,7 +4560,7 @@
                 "es"
             ],
             "activity": {
-                "users": 293,
+                "users": 295,
                 "channels": 110
             },
             "connection": {
@@ -4622,8 +4626,8 @@
                 "pl"
             ],
             "activity": {
-                "users": 269,
-                "channels": 118
+                "users": 270,
+                "channels": 117
             },
             "connection": {
                 "host": "irc.szczecin.pl",
@@ -4671,8 +4675,8 @@
                 "en"
             ],
             "activity": {
-                "users": 267,
-                "channels": 285
+                "users": 269,
+                "channels": 284
             },
             "connection": {
                 "host": "irc.epiknet.org",
@@ -4813,8 +4817,8 @@
                 "en"
             ],
             "activity": {
-                "users": 259,
-                "channels": 445
+                "users": 261,
+                "channels": 443
             },
             "connection": {
                 "host": "irc.darkmyst.org",
@@ -4870,8 +4874,8 @@
                 "pl"
             ],
             "activity": {
-                "users": 257,
-                "channels": 207
+                "users": 256,
+                "channels": 192
             },
             "connection": {
                 "host": "irc.pirc.pl",
@@ -4923,6 +4927,78 @@
             ]
         },
         {
+            "id": "wetfish",
+            "name": "WetFish",
+            "logo_url": "https://www.ircatlas.org/images/networks/wetfish.webp",
+            "description": "A community IRC network, started in 2005 around a channel and imageboard, where people chat, share art, watch anime and meet up through regional channels.",
+            "tags": [
+                "general"
+            ],
+            "languages": [
+                "en",
+                "fr"
+            ],
+            "activity": {
+                "users": 252,
+                "channels": 156
+            },
+            "connection": {
+                "host": "irc.wetfish.net",
+                "port": 6697,
+                "tls": true,
+                "certificate_valid": true,
+                "url": "ircs://irc.wetfish.net:6697"
+            },
+            "sasl": false,
+            "website_url": "https://wetfish.net/",
+            "registration_url": null,
+            "featured_channels": [
+                {
+                    "name": "#wetfish",
+                    "reason": "The main channel for general chat, with pointers to the network's other rooms.",
+                    "users": 88,
+                    "tags": [],
+                    "language": "en"
+                },
+                {
+                    "name": "#anime",
+                    "reason": "Hosts a weekly anime night on Mondays.",
+                    "users": 38,
+                    "tags": [
+                        "anime"
+                    ],
+                    "language": "en"
+                },
+                {
+                    "name": "#feelings",
+                    "reason": "A welcoming place to talk about feelings or vent about problems.",
+                    "users": 33,
+                    "tags": [
+                        "social"
+                    ],
+                    "language": "en"
+                },
+                {
+                    "name": "#art",
+                    "reason": "A place to talk about art and share your drawings.",
+                    "users": 22,
+                    "tags": [
+                        "art-music"
+                    ],
+                    "language": "en"
+                },
+                {
+                    "name": "#darkroom",
+                    "reason": "A channel for analogue photography, with film and camera questions and tips.",
+                    "users": 19,
+                    "tags": [
+                        "art-music"
+                    ],
+                    "language": "en"
+                }
+            ]
+        },
+        {
             "id": "darkworld",
             "name": "DarkWorld",
             "logo_url": "https://www.ircatlas.org/images/networks/darkworld.webp",
@@ -4939,7 +5015,7 @@
             ],
             "activity": {
                 "users": 251,
-                "channels": 267
+                "channels": 270
             },
             "connection": {
                 "host": "irc.darkworld.network",
@@ -5000,72 +5076,54 @@
             ]
         },
         {
-            "id": "wetfish",
-            "name": "WetFish",
-            "logo_url": "https://www.ircatlas.org/images/networks/wetfish.webp",
-            "description": "A community IRC network, started in 2005 around a channel and imageboard, where people chat, share art, watch anime and meet up through regional channels.",
+            "id": "pissnet",
+            "name": "PissNet",
+            "logo_url": "https://www.ircatlas.org/images/networks/pissnet.webp",
+            "description": "A small English-language IRC network where people chat casually, share ASCII art, play IRC games and work on the network's server software.",
             "tags": [
+                "art-music",
                 "general"
             ],
             "languages": [
-                "en",
-                "fr"
+                "en"
             ],
             "activity": {
-                "users": 251,
-                "channels": 157
+                "users": 250,
+                "channels": 205
             },
             "connection": {
-                "host": "irc.wetfish.net",
+                "host": "irc.letspiss.net",
                 "port": 6697,
                 "tls": true,
                 "certificate_valid": true,
-                "url": "ircs://irc.wetfish.net:6697"
+                "url": "ircs://irc.letspiss.net:6697"
             },
             "sasl": false,
-            "website_url": "https://wetfish.net/",
+            "website_url": "https://www.piss.network",
             "registration_url": null,
             "featured_channels": [
                 {
-                    "name": "#wetfish",
-                    "reason": "The main channel for general chat, with pointers to the network's other rooms.",
-                    "users": 88,
+                    "name": "#pissnet",
+                    "reason": "The network's own channel, where newcomers can say hello and get a feel for the community.",
+                    "users": 93,
                     "tags": [],
                     "language": "en"
                 },
                 {
-                    "name": "#anime",
-                    "reason": "Hosts a weekly anime night on Mondays.",
-                    "users": 38,
-                    "tags": [
-                        "anime"
-                    ],
-                    "language": "en"
-                },
-                {
-                    "name": "#feelings",
-                    "reason": "A welcoming place to talk about feelings or vent about problems.",
-                    "users": 33,
-                    "tags": [
-                        "social"
-                    ],
-                    "language": "en"
-                },
-                {
-                    "name": "#art",
-                    "reason": "A place to talk about art and share your drawings.",
-                    "users": 22,
+                    "name": "##asciiart",
+                    "reason": "A channel for sharing ASCII art, bridged to a matching channel on Libera.",
+                    "users": 28,
                     "tags": [
                         "art-music"
                     ],
                     "language": "en"
                 },
                 {
-                    "name": "#darkroom",
-                    "reason": "A channel for analogue photography, with film and camera questions and tips.",
-                    "users": 19,
+                    "name": "#donger",
+                    "reason": "A casual channel with small chat games such as duels for settling disputes.",
+                    "users": 11,
                     "tags": [
-                        "art-music"
+                        "general"
                     ],
                     "language": "en"
                 }
@@ -5086,7 +5144,7 @@
             ],
             "activity": {
                 "users": 243,
-                "channels": 249
+                "channels": 252
             },
             "connection": {
                 "host": "irc.azzurra.chat",
@@ -5138,60 +5196,6 @@
             ]
         },
         {
-            "id": "pissnet",
-            "name": "PissNet",
-            "logo_url": "https://www.ircatlas.org/images/networks/pissnet.webp",
-            "description": "A small English-language IRC network where people chat casually, share ASCII art, play IRC games and work on the network's server software.",
-            "tags": [
-                "art-music",
-                "general"
-            ],
-            "languages": [
-                "en"
-            ],
-            "activity": {
-                "users": 241,
-                "channels": 205
-            },
-            "connection": {
-                "host": "irc.letspiss.net",
-                "port": 6697,
-                "tls": true,
-                "certificate_valid": true,
-                "url": "ircs://irc.letspiss.net:6697"
-            },
-            "sasl": false,
-            "website_url": "https://www.piss.network",
-            "registration_url": null,
-            "featured_channels": [
-                {
-                    "name": "#pissnet",
-                    "reason": "The network's own channel, where newcomers can say hello and get a feel for the community.",
-                    "users": 93,
-                    "tags": [],
-                    "language": "en"
-                },
-                {
-                    "name": "##asciiart",
-                    "reason": "A channel for sharing ASCII art, bridged to a matching channel on Libera.",
-                    "users": 28,
-                    "tags": [
-                        "art-music"
-                    ],
-                    "language": "en"
-                },
-                {
-                    "name": "#donger",
-                    "reason": "A casual channel with small chat games such as duels for settling disputes.",
-                    "users": 11,
-                    "tags": [
-                        "general"
-                    ],
-                    "language": "en"
-                }
-            ]
-        },
-        {
             "id": "gimpnet",
             "name": "GIMPnet",
             "logo_url": null,
@@ -5205,7 +5209,7 @@
             ],
             "activity": {
                 "users": 241,
-                "channels": 135
+                "channels": 136
             },
             "connection": {
                 "host": "irc.gimp.org",
@@ -5241,8 +5245,8 @@
                 "en"
             ],
             "activity": {
-                "users": 226,
-                "channels": 217
+                "users": 224,
+                "channels": 29
             },
             "connection": {
                 "host": "irc.lunarirc.net",
@@ -5297,8 +5301,8 @@
                 "en"
             ],
             "activity": {
-                "users": 219,
-                "channels": 174
+                "users": 217,
+                "channels": 171
             },
             "connection": {
                 "host": "irc.atrum.org",
@@ -5355,7 +5359,7 @@
             ],
             "activity": {
                 "users": 216,
-                "channels": 317
+                "channels": 318
             },
             "connection": {
                 "host": "irc.ergo.chat",
@@ -5418,7 +5422,7 @@
                 "en"
             ],
             "activity": {
-                "users": 192,
+                "users": 193,
                 "channels": 109
             },
             "connection": {
@@ -5435,7 +5439,7 @@
                 {
                     "name": "#lobby",
                     "reason": "A welcome channel where newcomers can introduce themselves and chat casually.",
-                    "users": 13,
+                    "users": 12,
                     "tags": [
                         "general"
                     ],
@@ -5444,7 +5448,7 @@
                 {
                     "name": "#meta",
                     "reason": "General chat and casual conversation with a request to keep things civil.",
-                    "users": 104,
+                    "users": 86,
                     "tags": [
                         "general"
                     ],
@@ -5453,7 +5457,7 @@
                 {
                     "name": "#newnet",
                     "reason": "The network help desk for connection and setup questions.",
-                    "users": 34,
+                    "users": 32,
                     "tags": [
                         "general"
                     ],
@@ -5462,7 +5466,7 @@
                 {
                     "name": "#club",
                     "reason": "A busy general channel for the Tilde.Club community.",
-                    "users": 131,
+                    "users": 112,
                     "tags": [
                         "general"
                     ],
@@ -5471,75 +5475,9 @@
                 {
                     "name": "#bbs",
                     "reason": "Relaxed chat about retro tech and old bulletin board systems.",
-                    "users": 19,
+                    "users": 17,
                     "tags": [
                         "retro"
-                    ],
-                    "language": "en"
-                }
-            ]
-        },
-        {
-            "id": "austnet",
-            "name": "AustNet",
-            "logo_url": "https://www.ircatlas.org/images/networks/austnet.webp",
-            "description": "An IRC network, started in 1996 for Australians, where people chat in city and country channels alongside general chat and some games like idle RPG and trivia.",
-            "tags": [
-                "regional",
-                "general",
-                "gaming"
-            ],
-            "languages": [
-                "en"
-            ],
-            "activity": {
-                "users": 185,
-                "channels": 137
-            },
-            "connection": {
-                "host": "irc.austnet.org",
-                "port": 6697,
-                "tls": true,
-                "certificate_valid": true,
-                "url": "ircs://irc.austnet.org:6697"
-            },
-            "sasl": true,
-            "website_url": "https://www.austnet.org",
-            "registration_url": null,
-            "featured_channels": [
-                {
-                    "name": "#austnet",
-                    "reason": "The network's main channel, a general place to say hello and learn about the community.",
-                    "users": 32,
-                    "tags": [
-                        "general"
-                    ],
-                    "language": "en"
-                },
-                {
-                    "name": "#melbourne",
-                    "reason": "A busy city channel for people in Melbourne, with instructions for registering a nickname.",
-                    "users": 40,
-                    "tags": [
-                        "regional"
-                    ],
-                    "language": "en"
-                },
-                {
-                    "name": "#sydney",
-                    "reason": "A city channel for chatting with people from Sydney.",
-                    "users": 24,
-                    "tags": [
-                        "regional"
-                    ],
-                    "language": "en"
-                },
-                {
-                    "name": "#aussiechat",
-                    "reason": "A general chat room that is relayed across several other networks.",
-                    "users": 21,
-                    "tags": [
-                        "general"
                     ],
                     "language": "en"
                 }
@@ -5558,8 +5496,8 @@
                 "en"
             ],
             "activity": {
-                "users": 185,
-                "channels": 196
+                "users": 184,
+                "channels": 203
             },
             "connection": {
                 "host": "irc.librairc.net",
@@ -5602,6 +5540,72 @@
             ]
         },
         {
+            "id": "austnet",
+            "name": "AustNet",
+            "logo_url": "https://www.ircatlas.org/images/networks/austnet.webp",
+            "description": "An IRC network, started in 1996 for Australians, where people chat in city and country channels alongside general chat and some games like idle RPG and trivia.",
+            "tags": [
+                "regional",
+                "general",
+                "gaming"
+            ],
+            "languages": [
+                "en"
+            ],
+            "activity": {
+                "users": 184,
+                "channels": 137
+            },
+            "connection": {
+                "host": "irc.austnet.org",
+                "port": 6697,
+                "tls": true,
+                "certificate_valid": true,
+                "url": "ircs://irc.austnet.org:6697"
+            },
+            "sasl": true,
+            "website_url": "https://www.austnet.org",
+            "registration_url": null,
+            "featured_channels": [
+                {
+                    "name": "#austnet",
+                    "reason": "The network's main channel, a general place to say hello and learn about the community.",
+                    "users": 35,
+                    "tags": [
+                        "general"
+                    ],
+                    "language": "en"
+                },
+                {
+                    "name": "#melbourne",
+                    "reason": "A busy city channel for people in Melbourne, with instructions for registering a nickname.",
+                    "users": 37,
+                    "tags": [
+                        "regional"
+                    ],
+                    "language": "en"
+                },
+                {
+                    "name": "#sydney",
+                    "reason": "A city channel for chatting with people from Sydney.",
+                    "users": 25,
+                    "tags": [
+                        "regional"
+                    ],
+                    "language": "en"
+                },
+                {
+                    "name": "#aussiechat",
+                    "reason": "A general chat room that is relayed across several other networks.",
+                    "users": 23,
+                    "tags": [
+                        "general"
+                    ],
+                    "language": "en"
+                }
+            ]
+        },
+        {
             "id": "german-elite",
             "name": "German-Elite",
             "logo_url": null,
@@ -5615,8 +5619,8 @@
                 "en"
             ],
             "activity": {
-                "users": 184,
-                "channels": 78
+                "users": 183,
+                "channels": 77
             },
             "connection": {
                 "host": "irc.german-elite.net",
@@ -5680,7 +5684,7 @@
             ],
             "activity": {
                 "users": 172,
-                "channels": 35
+                "channels": 38
             },
             "connection": {
                 "host": "irc.spotchat.org",
@@ -5803,7 +5807,7 @@
             ],
             "activity": {
                 "users": 168,
-                "channels": 114
+                "channels": 113
             },
             "connection": {
                 "host": "irc.inthemansion.com",
@@ -5876,8 +5880,8 @@
                 "nb"
             ],
             "activity": {
-                "users": 164,
-                "channels": 148
+                "users": 165,
+                "channels": 145
             },
             "connection": {
                 "host": "irc.technet.chat",
@@ -5995,7 +5999,7 @@
                 "en"
             ],
             "activity": {
-                "users": 146,
+                "users": 145,
                 "channels": 46
             },
             "connection": {
@@ -6054,7 +6058,7 @@
             ],
             "activity": {
                 "users": 118,
-                "channels": 129
+                "channels": 128
             },
             "connection": {
                 "host": "irc.retronode.org",
@@ -6165,7 +6169,7 @@
                 "en"
             ],
             "activity": {
-                "users": 84,
+                "users": 85,
                 "channels": 55
             },
             "connection": {
@@ -6205,52 +6209,6 @@
                         "programming"
                     ],
                     "language": "la"
-                }
-            ]
-        },
-        {
-            "id": "ouchnet",
-            "name": "ouchnet",
-            "logo_url": "https://www.ircatlas.org/images/networks/ouchnet.webp",
-            "description": "A community-run IRC network with general chat, plus smaller gaming and science channels; it describes itself as focused on open conversation and privacy.",
-            "tags": [
-                "general"
-            ],
-            "languages": [
-                "en"
-            ],
-            "activity": {
-                "users": 76,
-                "channels": 91
-            },
-            "connection": {
-                "host": "irc.ouch.chat",
-                "port": 6697,
-                "tls": true,
-                "certificate_valid": true,
-                "url": "ircs://irc.ouch.chat:6697"
-            },
-            "sasl": true,
-            "website_url": "https://ouch.chat",
-            "registration_url": null,
-            "featured_channels": [
-                {
-                    "name": "#ouch",
-                    "reason": "The network's main general discussion channel, a good place to say hello.",
-                    "users": 23,
-                    "tags": [
-                        "general"
-                    ],
-                    "language": "en"
-                },
-                {
-                    "name": "#ouchtech",
-                    "reason": "A tech-focused channel where general chat is welcome if kept civil.",
-                    "users": 18,
-                    "tags": [
-                        "general"
-                    ],
-                    "language": "en"
                 }
             ]
         },
@@ -6352,6 +6310,52 @@
             "website_url": "https://www.chatspike.net/",
             "registration_url": null,
             "featured_channels": []
+        },
+        {
+            "id": "ouchnet",
+            "name": "ouchnet",
+            "logo_url": "https://www.ircatlas.org/images/networks/ouchnet.webp",
+            "description": "A community-run IRC network with general chat, plus smaller gaming and science channels; it describes itself as focused on open conversation and privacy.",
+            "tags": [
+                "general"
+            ],
+            "languages": [
+                "en"
+            ],
+            "activity": {
+                "users": 62,
+                "channels": 90
+            },
+            "connection": {
+                "host": "irc.ouch.chat",
+                "port": 6697,
+                "tls": true,
+                "certificate_valid": true,
+                "url": "ircs://irc.ouch.chat:6697"
+            },
+            "sasl": true,
+            "website_url": "https://ouch.chat",
+            "registration_url": null,
+            "featured_channels": [
+                {
+                    "name": "#ouch",
+                    "reason": "The network's main general discussion channel, a good place to say hello.",
+                    "users": 23,
+                    "tags": [
+                        "general"
+                    ],
+                    "language": "en"
+                },
+                {
+                    "name": "#ouchtech",
+                    "reason": "A tech-focused channel where general chat is welcome if kept civil.",
+                    "users": 18,
+                    "tags": [
+                        "general"
+                    ],
+                    "language": "en"
+                }
+            ]
         },
         {
             "id": "chatnplay",
