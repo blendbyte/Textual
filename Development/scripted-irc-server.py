@@ -3730,11 +3730,13 @@ async def scenario_query_scroll(client):
 async def scenario_scrollback(client):
 	"""A busy channel's scrollback to scroll back through: #scrollback gets two
 	days of lines, 2400 numbered messages ("message 0001" is the oldest) with runs
-	of joins and quits between them, then a join or a quit every two seconds.
-	Scrolling up goes back steadily to message 0001: the view doesn't jump or
-	stop at the top while earlier lines load, and "Loading earlier messages…"
-	doesn't stay. Stays connected (Ctrl-C to stop)."""
-	if not await client.register_with_capabilities("server-time"):
+	of joins and quits between them, then half a day of nothing but joins, quits
+	and members going away and back (4800 lines, the away lines hidden by
+	default), then a join or a quit every two seconds. Scrolling up goes
+	back steadily to message 0001: the view doesn't jump, flicker or stop at the
+	top while earlier lines load, and "Loading earlier messages…" doesn't stay.
+	Stays connected (Ctrl-C to stop)."""
+	if not await client.register_with_capabilities("server-time away-notify"):
 		return
 
 	me = client.nickname
@@ -3748,7 +3750,7 @@ async def scenario_scrollback(client):
 
 	count = 2400
 	start = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=2)
-	spacing = datetime.timedelta(days=2) / count
+	spacing = datetime.timedelta(hours=36) / count
 
 	for number in range(1, (count + 1)):
 		stamp = "@time=" + (start + (spacing * number)).strftime("%Y-%m-%dT%H:%M:%S.000Z") + " "
@@ -3765,7 +3767,27 @@ async def scenario_scrollback(client):
 		if number % 200 == 0:
 			await client.collect(0.2)
 
-	check(f"Scroll up in {channel}: it goes back steadily to message 0001, without jumps or stops")
+	# The last half day only joins, quits and members going away and coming
+	# back, as a quiet channel overnight: the nearest message to keep in place
+	# is then more than a buffer away, and two in three lines are away lines,
+	# which Settings hides by default
+	quiet = 800
+	quiet_spacing = datetime.timedelta(hours=12) / quiet
+
+	for guest in range(1, (quiet + 1)):
+		stamp = "@time=" + (start + (spacing * count) + (quiet_spacing * guest)).strftime("%Y-%m-%dT%H:%M:%S.000Z") + " "
+
+		await client.send(f"{stamp}:night{guest}!n@night.test JOIN {channel}")
+		await client.send(f"{stamp}:night{guest}!n@night.test QUIT :Ping timeout: 240 seconds")
+
+		for nickname in nicknames[(guest % 2)::2]:
+			await client.send(f"{stamp}:{nickname}!{nickname[0]}@{nickname}.test AWAY :Auto away")
+			await client.send(f"{stamp}:{nickname}!{nickname[0]}@{nickname}.test AWAY")
+
+		if guest % 100 == 0:
+			await client.collect(0.2)
+
+	check(f"Scroll up in {channel}: through the joins and quits, then on to message 0001, without jumps, flicker or stops")
 
 	live = 0
 
