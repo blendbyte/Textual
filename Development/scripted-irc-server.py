@@ -3727,6 +3727,57 @@ async def scenario_query_scroll(client):
 		pass
 
 
+async def scenario_scrollback(client):
+	"""A busy channel's scrollback to scroll back through: #scrollback gets two
+	days of lines, 2400 numbered messages ("message 0001" is the oldest) with runs
+	of joins and quits between them, then a join or a quit every two seconds.
+	Scrolling up goes back steadily to message 0001: the view doesn't jump or
+	stop at the top while earlier lines load, and "Loading earlier messages…"
+	doesn't stay. Stays connected (Ctrl-C to stop)."""
+	if not await client.register_with_capabilities("server-time"):
+		return
+
+	me = client.nickname
+	channel = "#scrollback"
+	nicknames = ["alice", "bob", "carol", "dave"]
+
+	await client.send(f":{me}!user@client.textual.test JOIN {channel}")
+	await client.send(f":{SERVER} 353 {me} = {channel} :{me} @{' '.join(nicknames)}")
+	await client.send(f":{SERVER} 366 {me} {channel} :End of /NAMES list.")
+	await client.collect(1)
+
+	count = 2400
+	start = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=2)
+	spacing = datetime.timedelta(days=2) / count
+
+	for number in range(1, (count + 1)):
+		stamp = "@time=" + (start + (spacing * number)).strftime("%Y-%m-%dT%H:%M:%S.000Z") + " "
+		nickname = nicknames[number % len(nicknames)]
+
+		await client.send(f"{stamp}:{nickname}!{nickname[0]}@{nickname}.test PRIVMSG {channel} :message {number:04d}")
+
+		# A run of one to four people joining and quitting after every third message
+		if number % 3 == 0:
+			for guest in range((number % 4) + 1):
+				await client.send(f"{stamp}:guest{number}x{guest}!g@guest.test JOIN {channel}")
+				await client.send(f"{stamp}:guest{number}x{guest}!g@guest.test QUIT :Ping timeout: 240 seconds")
+
+		if number % 200 == 0:
+			await client.collect(0.2)
+
+	check(f"Scroll up in {channel}: it goes back steadily to message 0001, without jumps or stops")
+
+	live = 0
+
+	while await client.collect(2):
+		live += 1
+
+		if live % 2:
+			await client.send(f":live{live}!l@live.test JOIN {channel}")
+		else:
+			await client.send(f":live{live - 1}!l@live.test QUIT :Quit: bye")
+
+
 async def scenario_media(client):
 	"""Real links for inline media (turn previews on; the VM needs internet):
 	#media gets a JPEG, a PNG, a WebP, an image behind a redirect, a plain-HTTP
@@ -4544,6 +4595,7 @@ SCENARIOS = {
 	"review-input": scenario_review_input,
 	"review-chat": scenario_review_chat,
 	"query-scroll": scenario_query_scroll,
+	"scrollback": scenario_scrollback,
 	"review-view": scenario_review_view,
 	"links": scenario_links,
 	"nickserv-spoof": scenario_nickserv_spoof,
@@ -4595,7 +4647,7 @@ SCENARIOS = {
 }
 
 # Scenarios that register the client themselves
-OWN_REGISTRATION_SCENARIOS = {"review-translate", "review-important", "review-quietext", "review-quietext-insp", "review-kick", "review-ignorechan", "review-eventshow", "review-filters", "review-match", "review-caps", "review-regain", "review-regain-ison", "review-monitor", "review-notifyme", "review-readmarker", "review-replies", "review-voice", "review-banned", "review-typing", "review-clock", "review-chat", "review-held-batches", "busy-events", "review-connection", "review-receive", "safety", "scrollback-hole", "small-fixes", "review-mentions", "review-upload-login", "review-cap-flood", "review-limits", "uploads-own", "uploads", "uploads-sasl", "failed", "failed-plain", "failed-echo", "styles", "collapse", "query-info", "query-scroll", "media", "services", "pages", "previews", "previews-short", "drafts", "sorting", "events", "labels", "multiline", "sasl-new", "bots", "network-icon", "replies", "register", "mute", "keywords", "mass", "accounts", "legacy-accounts", "znc-disconnect", "cap-ls", "protocol-fixes", "sasl-scram", "sasl-scram-fallback", "sasl-scram-badsig", "sasl-scram-noproof", "sasl-scram-badsig-success", "review-irc", "silent-echo", "sasl-ecdsa", "sasl-ecdsa-wrongkey"}
+OWN_REGISTRATION_SCENARIOS = {"review-translate", "review-important", "review-quietext", "review-quietext-insp", "review-kick", "review-ignorechan", "review-eventshow", "review-filters", "review-match", "review-caps", "review-regain", "review-regain-ison", "review-monitor", "review-notifyme", "review-readmarker", "review-replies", "review-voice", "review-banned", "review-typing", "review-clock", "review-chat", "review-held-batches", "busy-events", "review-connection", "review-receive", "safety", "scrollback-hole", "scrollback", "small-fixes", "review-mentions", "review-upload-login", "review-cap-flood", "review-limits", "uploads-own", "uploads", "uploads-sasl", "failed", "failed-plain", "failed-echo", "styles", "collapse", "query-info", "query-scroll", "media", "services", "pages", "previews", "previews-short", "drafts", "sorting", "events", "labels", "multiline", "sasl-new", "bots", "network-icon", "replies", "register", "mute", "keywords", "mass", "accounts", "legacy-accounts", "znc-disconnect", "cap-ls", "protocol-fixes", "sasl-scram", "sasl-scram-fallback", "sasl-scram-badsig", "sasl-scram-noproof", "sasl-scram-badsig-success", "review-irc", "silent-echo", "sasl-ecdsa", "sasl-ecdsa-wrongkey"}
 
 TLS_SCENARIOS = {"redirect-tls", "conn-tls"}
 

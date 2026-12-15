@@ -671,6 +671,12 @@ _MessageBuffer.insertMessagesLoadedDuringScroll = function(requestPayload) /* PR
 
 	var wasScrolledToBottom = TextualScroller.isScrolledToBottom();
 
+	/* Where a line that stays put is on screen, so what is shown can be kept
+	 there once the lines go in */
+	var scrollAnchor = _MessageBuffer._scrollAnchorAtOrAfterLine(line);
+
+	var scrollAnchorTop = ((scrollAnchor) ? scrollAnchor.getBoundingClientRect().top : 0);
+
 	if (renderedMessagesCount > 0) {
 		/* Array which will house every line number that was loaded. 
 		The style needs this information so it can perform whatever action. */
@@ -745,18 +751,28 @@ _MessageBuffer.insertMessagesLoadedDuringScroll = function(requestPayload) /* PR
 			console.error(error);			
 		}
 
-		/* Scroll line into view (its group's summary while that is closed).
-		 Lines that fill the view go above what is shown, which stays put. */
-		var visibleLine = _EventGroups.visibleElementForLine(line);
-
+		/* What was shown stays where it was, to the pixel: older lines load
+		 while there is still some way to scroll up, and the scrolling goes on
+		 into them. Lining the old first line up with the top made the view
+		 jump and stopped the scrolling. */
 		if (requestPayload.toFillView) {
 			if (wasScrolledToBottom) {
 				TextualScroller.scrollToBottom();
 			}
+		} else if (scrollAnchor && MessageBuffer.bufferElement().contains(scrollAnchor)) {
+			/* Now, not a frame later: it hides the date line the old first
+			 line had, which is a day the new lines show already */
+			_ChatElements.tidy();
+
+			var scrollShift = (scrollAnchor.getBoundingClientRect().top - scrollAnchorTop);
+
+			if (scrollShift !== 0) {
+				_TextualScroller._scrolledElement.scrollTop += scrollShift;
+			}
 		} else if (before) {
-			visibleLine.scrollIntoViewAlignTop();
+			_EventGroups.visibleElementForLine(line).scrollIntoViewAlignTop();
 		} else {
-			visibleLine.scrollIntoViewAlignBottom();
+			_EventGroups.visibleElementForLine(line).scrollIntoViewAlignBottom();
 		}
 	} // renderedMessagesCount > 0
 
@@ -1006,11 +1022,33 @@ _MessageBuffer.removeLoadingIndicator = function(fromLine) /* PRIVATE */
 /*                  Scrolling                         */
 /* ************************************************** */
 
+/* The line shown at or below this one that regrouping leaves alone (it
+ replaces summaries and folds events away): a message, not an event */
+_MessageBuffer._scrollAnchorAtOrAfterLine = function(line) /* PRIVATE */
+{
+	for (var element = line; element !== null; element = element.nextElementSibling) {
+		if (element.getClientRects().length > 0 && _EventGroups._isPartOfRun(element) === false) {
+			return element;
+		}
+	}
+
+	return null;
+};
+
+/* Older lines are asked for a screen before the top, so they are there by
+ the time the scrolling gets to it */
+_MessageBuffer._isScrolledNearTop = function() /* PRIVATE */
+{
+	var scrolledElement = _TextualScroller._scrolledElement;
+
+	return (scrolledElement.scrollTop <= scrolledElement.clientHeight);
+};
+
 /* Scrolling */
 _MessageBuffer._documentScrolledCallback = function(scrolledUpward) /* PRIVATE */
 {
 	if (scrolledUpward) {
-		if (TextualScroller.isScrolledToTop()) {
+		if (_MessageBuffer._isScrolledNearTop()) {
 			_MessageBuffer.loadMessagesDuringScroll(true);
 		}
 
