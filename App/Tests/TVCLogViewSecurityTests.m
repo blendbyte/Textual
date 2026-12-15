@@ -153,6 +153,31 @@ NS_ASSUME_NONNULL_BEGIN
 	XCTAssertEqualObjects(captured[5], @"https://example.com/?a=1&b=2");
 }
 
+/* Half an emoji in one line failed the whole call: a page loading older
+ lines never heard back and showed "Loading earlier messages…" for good */
+- (void)testFunctionCallArgumentsSurviveLoneSurrogates
+{
+	unichar characters[] = {'a', 0xD83D, 'b', 0xDE00, 0xD83D, 0xDE00, 0xDE00};
+
+	NSString *broken = [NSString stringWithCharacters:characters length:7];
+
+	NSString *script = [TVCLogView compiledFunctionCall:@"capture" withArguments:@[@7, @[@{@"html" : broken}, @{@"html" : @"fine"}]]];
+
+	JSContext *context = [JSContext new];
+
+	[context evaluateScript:@"var captured = null; function capture() { captured = Array.prototype.slice.call(arguments); }"];
+
+	[context evaluateScript:script];
+
+	XCTAssertNil(context.exception);
+
+	NSArray *captured = [context[@"captured"] toArray];
+
+	XCTAssertEqual(captured.count, (NSUInteger)2);
+	XCTAssertEqualObjects(captured[0], @7);
+	XCTAssertEqualObjects(captured[1], (@[@{@"html" : @"a\uFFFDb\uFFFD\U0001F600\uFFFD"}, @{@"html" : @"fine"}]));
+}
+
 @end
 
 NS_ASSUME_NONNULL_END

@@ -589,11 +589,14 @@ _MessageBuffer.loadMessagesDuringScrollWithPayload = function(requestPayload) /*
 	are are ready to load the messages. */
 	var loadMessagesLogic = (function() {
 		var postflightCallback = (function(renderedMessages) {
-			requestPayload.renderedMessages = renderedMessages;
+			/* Nothing (null) when the app turned the request down */
+			requestPayload.renderedMessages = (renderedMessages || []);
 
-			_MessageBuffer.loadMessagesDuringScrollWithPayloadPostflight(requestPayload);
-
-			_MessageBuffer.removeLoadingIndicator(line);
+			try {
+				_MessageBuffer.loadMessagesDuringScrollWithPayloadPostflight(requestPayload);
+			} finally {
+				_MessageBuffer.removeLoadingIndicator(line);
+			}
 		});
 
 		console.log("Loading messages before (" + before  + ") line " + lineNumberContents);
@@ -619,6 +622,29 @@ _MessageBuffer.loadMessagesDuringScrollWithPayload = function(requestPayload) /*
 
 /* Postflight for loading old messages */
 _MessageBuffer.loadMessagesDuringScrollWithPayloadPostflight = function(requestPayload) /* PRIVATE */
+{
+	var before = requestPayload.before;
+
+	/* Even if adding the lines throws, the request ends: else every later
+	 one is turned away as "another request is active" and nothing loads */
+	try {
+		_MessageBuffer.insertMessagesLoadedDuringScroll(requestPayload);
+	} finally {
+		if (before) {
+			_MessageBuffer._loadingMessagesBeforeLineDuringScroll = false;
+		} else {
+			_MessageBuffer._loadingMessagesAfterLineDuringScroll = false;
+		}
+	}
+
+	_MessageActions.updateJumpToPresent();
+
+	if (before) {
+		_MessageBuffer.loadMessagesToFillView();
+	}
+};
+
+_MessageBuffer.insertMessagesLoadedDuringScroll = function(requestPayload) /* PRIVATE */
 {
 	/* Payload state */
 	var before = requestPayload.before;
@@ -727,19 +753,6 @@ _MessageBuffer.loadMessagesDuringScrollWithPayloadPostflight = function(requestP
 	/* Toggle automatic scrolling */
 	/* Call after resize so that it has latest state of bottom. */
 	_MessageBuffer.toggleAutomaticScrolling();
-
-	/* Flush state */
-	if (before) {
-		_MessageBuffer._loadingMessagesBeforeLineDuringScroll = false;
-	} else {
-		_MessageBuffer._loadingMessagesAfterLineDuringScroll = false;
-	}
-
-	_MessageActions.updateJumpToPresent();
-
-	if (before) {
-		_MessageBuffer.loadMessagesToFillView();
-	}
 };
 
 /* Older lines load when the view is scrolled to its top, which it can't be
