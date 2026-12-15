@@ -293,26 +293,44 @@ _MessageBuffer.resizeBufferIfNeeded = function() /* PRIVATE */
 	_MessageBuffer.enforceHardLimit(removeFromTop);
 };
 
+_MessageBuffer.enforceSoftLimit = function(fromTop) /* PRIVATE */
+{
+	_MessageBuffer._enforceShownLimit(_MessageBuffer._bufferSizeSoftLimit, fromTop);
+};
+
+_MessageBuffer.enforceHardLimit = function(fromTop) /* PRIVATE */
+{
+	_MessageBuffer._enforceShownLimit(_MessageBuffer._bufferSizeHardLimit, fromTop);
+};
+
+/* Lines shown: lines that aren't hidden or folded away, and summaries */
+_MessageBuffer._shownLineCount = function() /* PRIVATE */
+{
+	var shownCount = 0;
+
+	for (var child = MessageBuffer.bufferElement().firstElementChild; child !== null; child = child.nextElementSibling) {
+		if (_EventGroups.isShownLine(child)) {
+			shownCount += 1;
+		}
+	}
+
+	return shownCount;
+};
+
 /* Given number of lines added: enforce limit and remove from top or bottom.
  Only lines the view shows count: joins and quits folded into a summary (one
  line) or hidden by the Events setting take no room, and a busy channel's would
  otherwise push every message out and leave the summary alone in the view.
  No more than _bufferSizeKeptLimit() lines are kept in all. */
-_MessageBuffer.enforceSoftLimit = function(fromTop) /* PRIVATE */
+_MessageBuffer._enforceShownLimit = function(limit, fromTop) /* PRIVATE */
 {
-	if (_MessageBuffer._bufferCurrentSize <= _MessageBuffer._bufferSizeSoftLimit) {
+	if (_MessageBuffer._bufferCurrentSize <= limit) {
 		return;
 	}
 
 	var buffer = MessageBuffer.bufferElement();
 
-	var shownCount = 0;
-
-	for (var child = buffer.firstElementChild; child !== null; child = child.nextElementSibling) {
-		if (_EventGroups.isShownLine(child)) {
-			shownCount += 1;
-		}
-	}
+	var shownCount = _MessageBuffer._shownLineCount();
 
 	var keptCount = _MessageBuffer._bufferCurrentSize;
 
@@ -321,7 +339,7 @@ _MessageBuffer.enforceSoftLimit = function(fromTop) /* PRIVATE */
 	var numberToRemove = 0;
 
 	for (var child = ((fromTop) ? buffer.firstElementChild : buffer.lastElementChild);
-		 child !== null && (shownCount > _MessageBuffer._bufferSizeSoftLimit || keptCount > keptLimit);
+		 child !== null && (shownCount > limit || keptCount > keptLimit);
 		 child = ((fromTop) ? child.nextElementSibling : child.previousElementSibling))
 	{
 		if (_EventGroups.isShownLine(child)) {
@@ -340,26 +358,27 @@ _MessageBuffer.enforceSoftLimit = function(fromTop) /* PRIVATE */
 	}
 };
 
-/* Lines kept in all, shown or not (enforceSoftLimit) */
+/* Lines kept in all, shown or not (_enforceShownLimit): room for a channel
+ whose lines are mostly hidden, as one where four in five are away and back */
 _MessageBuffer._bufferSizeKeptLimit = function() /* PRIVATE */
 {
-	return Math.max(_MessageBuffer._bufferSizeHardLimit, _MessageBuffer._bufferSizeHardLimitDefault);
+	return (Math.max(_MessageBuffer._bufferSizeHardLimit, _MessageBuffer._bufferSizeHardLimitDefault) * 5);
 };
 
-_MessageBuffer.enforceHardLimit = function(fromTop) /* PRIVATE */
+/* Lines one load brings at most, shown or not: half of what is kept, so the
+ lines next to them stay */
+_MessageBuffer._loadMessagesTotalLimit = function() /* PRIVATE */
 {
-	_MessageBuffer.enforceLimit(_MessageBuffer._bufferSizeHardLimit, fromTop);
+	return (_MessageBuffer._bufferSizeKeptLimit() / 2);
 };
 
-_MessageBuffer.enforceLimit = function(limit, fromTop) /* PRIVATE */
+/* Whether a loaded line shows: Settings hides kinds of lines by their
+ data-line-type (_EventGroups._applyDisplay) */
+_MessageBuffer._renderedLineIsShown = function(renderedMessage) /* PRIVATE */
 {
-	var numberToRemove = (_MessageBuffer._bufferCurrentSize - limit);
+	var match = /data-line-type="([^"]*)"/.exec(renderedMessage.html || "");
 
-	if (numberToRemove <= 0) {
-		return;
-	}
-
-	_MessageBuffer.resizeBuffer(numberToRemove, fromTop);
+	return (match === null || _EventGroups.display[match[1]] !== "hide");
 };
 
 _MessageBuffer.resizeBuffer = function(numberToRemove, fromTop) /* PRIVATE */
@@ -585,35 +604,74 @@ _MessageBuffer.loadMessagesDuringScrollWithPayload = function(requestPayload) /*
 	var line = requestPayload.line;
 	var lineNumberContents = requestPayload.lineNumberContents;
 
+	var batchSize = _MessageBuffer._loadMessagesBatchSize;
+
+	/* Lines Settings hides (away and back by default) take no room: batches
+	 are asked for until a batch's worth of lines shows, the lines run out, or
+	 _loadMessagesTotalLimit() came in all. In a channel of mostly hidden lines,
+	 a batch showed a few lines, and scrolling back loaded and moved the view
+	 again and again. All of them go in at once. */
+	var collected = [];
+
+	var shownCount = 0;
+
+	var fetchBatch = (function(fromLineNumber) {
+		console.log("Loading messages before (" + before  + ") line " + fromLineNumber);
+
+		if (before) {
+			appPrivate.renderMessagesBefore(fromLineNumber, batchSize, batchCallback);
+		} else {
+			appPrivate.renderMessagesAfter(fromLineNumber, batchSize, batchCallback);
+		}
+	});
+
+	var batchCallback = (function(renderedMessages) {
+		/* Nothing (null) when the app turned the request down */
+		var batch = (renderedMessages || []);
+
+		collected = ((before) ? batch.concat(collected) : collected.concat(batch));
+
+		for (var i = 0; i < batch.length; i++) {
+			if (_MessageBuffer._renderedLineIsShown(batch[i])) {
+				shownCount += 1;
+			}
+		}
+
+		/* Fewer lines than asked for: there are no more */
+		var reachedEnd = (batch.length < batchSize);
+
+		var next = ((before) ? batch[0] : batch[batch.length - 1]);
+
+		if (reachedEnd === false &&
+			shownCount < batchSize &&
+			collected.length < _MessageBuffer._loadMessagesTotalLimit() &&
+			next && next.lineNumber)
+		{
+			/* What came so far goes in if asking for more fails: the request
+			 has to end, else every later one is turned away */
+			try {
+				fetchBatch(next.lineNumber);
+
+				return;
+			} catch (error) {
+				console.error(error);
+			}
+		}
+
+		requestPayload.renderedMessages = collected;
+		requestPayload.reachedEnd = reachedEnd;
+
+		try {
+			_MessageBuffer.loadMessagesDuringScrollWithPayloadPostflight(requestPayload);
+		} finally {
+			_MessageBuffer.removeLoadingIndicator(line);
+		}
+	});
+
 	/* Define logic that will be performed when 
 	are are ready to load the messages. */
 	var loadMessagesLogic = (function() {
-		var postflightCallback = (function(renderedMessages) {
-			/* Nothing (null) when the app turned the request down */
-			requestPayload.renderedMessages = (renderedMessages || []);
-
-			try {
-				_MessageBuffer.loadMessagesDuringScrollWithPayloadPostflight(requestPayload);
-			} finally {
-				_MessageBuffer.removeLoadingIndicator(line);
-			}
-		});
-
-		console.log("Loading messages before (" + before  + ") line " + lineNumberContents);
-
-		if (before) {
-			appPrivate.renderMessagesBefore(
-				lineNumberContents, 
-				_MessageBuffer._loadMessagesBatchSize, 
-				postflightCallback
-			);
-		} else {
-			appPrivate.renderMessagesAfter(
-				lineNumberContents, 
-				_MessageBuffer._loadMessagesBatchSize, 
-				postflightCallback
-			);
-		}
+		fetchBatch(lineNumberContents);
 	});
 
 	/* Present loading indicator then trigger logic. */
@@ -675,7 +733,7 @@ _MessageBuffer.insertMessagesLoadedDuringScroll = function(requestPayload) /* PR
 	 there once the lines go in */
 	var scrollAnchor = _MessageBuffer._scrollAnchorAtOrAfterLine(line);
 
-	var scrollAnchorTop = ((scrollAnchor) ? scrollAnchor.getBoundingClientRect().top : 0);
+	var scrollAnchorTop = ((scrollAnchor) ? _MessageBuffer._scrollAnchorRect(scrollAnchor).top : 0);
 
 	if (renderedMessagesCount > 0) {
 		/* Array which will house every line number that was loaded. 
@@ -722,10 +780,9 @@ _MessageBuffer.insertMessagesLoadedDuringScroll = function(requestPayload) /* PR
 		_MessageBuffer._bufferCurrentSize += lineNumbers.length;
 	} // renderedMessagesCount > 0
 
-	/* If the number of results is less than our batch size,
-	then we can probably make a best guess that we have loaded
-	all the old messages that are available. */
-	if (renderedMessagesCount < _MessageBuffer._loadMessagesBatchSize) {
+	/* A batch came with fewer lines than asked for: we can probably make
+	a best guess that we have loaded all the messages that are available. */
+	if (requestPayload.reachedEnd) {
 		if (before) {
 			_MessageBuffer._bufferTopIsComplete = true;
 		} else {
@@ -764,10 +821,15 @@ _MessageBuffer.insertMessagesLoadedDuringScroll = function(requestPayload) /* PR
 			 line had, which is a day the new lines show already */
 			_ChatElements.tidy();
 
-			var scrollShift = (scrollAnchor.getBoundingClientRect().top - scrollAnchorTop);
+			var scrollAnchorRect = _MessageBuffer._scrollAnchorRect(scrollAnchor);
 
+			var scrollShift = ((scrollAnchorRect) ? (scrollAnchorRect.top - scrollAnchorTop) : 0);
+
+			/* By how much, not to where: while the trackpad still scrolls,
+			 WebKit adds it to the position it has by then, where a position
+			 read here is a few frames old and set it back */
 			if (scrollShift !== 0) {
-				_TextualScroller._scrolledElement.scrollTop += scrollShift;
+				_TextualScroller._scrolledElement.scrollBy(0, scrollShift);
 			}
 		} else if (before) {
 			_EventGroups.visibleElementForLine(line).scrollIntoViewAlignTop();
@@ -792,7 +854,9 @@ _MessageBuffer.loadMessagesToFillView = function() /* PRIVATE */
 		return;
 	}
 
-	if ((_MessageBuffer._bufferCurrentSize + _MessageBuffer._loadMessagesBatchSize) > _MessageBuffer._bufferSizeHardLimit) {
+	if ((_MessageBuffer._shownLineCount() + _MessageBuffer._loadMessagesBatchSize) > _MessageBuffer._bufferSizeHardLimit ||
+		(_MessageBuffer._bufferCurrentSize + _MessageBuffer._loadMessagesTotalLimit()) > _MessageBuffer._bufferSizeKeptLimit())
+	{
 		return;
 	}
 
@@ -1022,17 +1086,34 @@ _MessageBuffer.removeLoadingIndicator = function(fromLine) /* PRIVATE */
 /*                  Scrolling                         */
 /* ************************************************** */
 
-/* The line shown at or below this one that regrouping leaves alone (it
- replaces summaries and folds events away): a message, not an event */
+/* The first line on screen at or below this one, kept where it is while the
+ new lines go in above. Close by: one far below (a quiet channel's joins and
+ quits up to the next message) went when the newest lines were trimmed, and
+ the view jumped. A line folded into a group shows as the group's summary,
+ which regrouping replaces when the new lines join the group. */
 _MessageBuffer._scrollAnchorAtOrAfterLine = function(line) /* PRIVATE */
 {
 	for (var element = line; element !== null; element = element.nextElementSibling) {
-		if (element.getClientRects().length > 0 && _EventGroups._isPartOfRun(element) === false) {
+		if (_EventGroups._isLine(element) === false) {
+			continue;
+		}
+
+		var rect = _MessageBuffer._scrollAnchorRect(element);
+
+		if (rect !== null && rect.bottom > 0) {
 			return element;
 		}
 	}
 
 	return null;
+};
+
+/* Where the line shows on screen (its group's summary while folded), or null */
+_MessageBuffer._scrollAnchorRect = function(line) /* PRIVATE */
+{
+	var rects = _EventGroups.visibleElementForLine(line).getClientRects();
+
+	return ((rects.length > 0) ? rects[0] : null);
 };
 
 /* Older lines are asked for a screen before the top, so they are there by
