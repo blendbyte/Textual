@@ -567,7 +567,14 @@ NSString * const TVCLogViewCommonUserAgentString = @"Textual/1.0 (+" TXWebsiteLi
 	NSString *argumentList = @"";
 
 	if (arguments.count > 0) {
-		NSData *data = [NSJSONSerialization dataWithJSONObject:[self JSONObjectForArgument:arguments] options:0 error:NULL];
+		NSData *data = [NSJSONSerialization dataWithJSONObject:[self JSONObjectForArgument:arguments repairingStrings:NO] options:0 error:NULL];
+
+		/* Half an emoji (a lone UTF-16 surrogate) has no UTF-8 form, and one
+		 such string failed all the arguments: the call went out with none, so
+		 a page waiting on its answer (older lines) waited for good */
+		if (data == nil) {
+			data = [NSJSONSerialization dataWithJSONObject:[self JSONObjectForArgument:arguments repairingStrings:YES] options:0 error:NULL];
+		}
 
 		NSString *array = ((data) ? [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] : nil);
 
@@ -581,7 +588,7 @@ NSString * const TVCLogViewCommonUserAgentString = @"Textual/1.0 (+" TXWebsiteLi
 }
 
 /* URLs as strings; what JSON can't hold (other objects, NaN) becomes null */
-+ (id)JSONObjectForArgument:(id)object
++ (id)JSONObjectForArgument:(id)object repairingStrings:(BOOL)repairStrings
 {
 	NSParameterAssert(object != nil);
 
@@ -589,7 +596,11 @@ NSString * const TVCLogViewCommonUserAgentString = @"Textual/1.0 (+" TXWebsiteLi
 		return [object absoluteString];
 	}
 
-	if ([object isKindOfClass:[NSString class]] || [object isKindOfClass:[NSNull class]]) {
+	if ([object isKindOfClass:[NSString class]]) {
+		return ((repairStrings) ? [self stringReplacingLoneSurrogates:object] : object);
+	}
+
+	if ([object isKindOfClass:[NSNull class]]) {
 		return object;
 	}
 
@@ -601,7 +612,7 @@ NSString * const TVCLogViewCommonUserAgentString = @"Textual/1.0 (+" TXWebsiteLi
 		NSMutableArray *array = [NSMutableArray arrayWithCapacity:[object count]];
 
 		for (id element in object) {
-			[array addObject:[self JSONObjectForArgument:element]];
+			[array addObject:[self JSONObjectForArgument:element repairingStrings:repairStrings]];
 		}
 
 		return array;
@@ -612,7 +623,7 @@ NSString * const TVCLogViewCommonUserAgentString = @"Textual/1.0 (+" TXWebsiteLi
 
 		[object enumerateKeysAndObjectsUsingBlock:^(id key, id value, BOOL *stop) {
 			if ([key isKindOfClass:[NSString class]]) {
-				dictionary[key] = [self JSONObjectForArgument:value];
+				dictionary[key] = [self JSONObjectForArgument:value repairingStrings:repairStrings];
 			}
 		}];
 
@@ -620,6 +631,32 @@ NSString * const TVCLogViewCommonUserAgentString = @"Textual/1.0 (+" TXWebsiteLi
 	}
 
 	return [NSNull null];
+}
+
+/* Each surrogate without its other half becomes U+FFFD */
++ (NSString *)stringReplacingLoneSurrogates:(NSString *)string
+{
+	NSUInteger length = string.length;
+
+	NSMutableData *buffer = [NSMutableData dataWithLength:(length * sizeof(unichar))];
+
+	unichar *characters = buffer.mutableBytes;
+
+	[string getCharacters:characters range:NSMakeRange(0, length)];
+
+	for (NSUInteger i = 0; i < length; i++) {
+		if (CFStringIsSurrogateHighCharacter(characters[i]) && (i + 1) < length && CFStringIsSurrogateLowCharacter(characters[i + 1])) {
+			i += 1;
+
+			continue;
+		}
+
+		if (CFStringIsSurrogateHighCharacter(characters[i]) || CFStringIsSurrogateLowCharacter(characters[i])) {
+			characters[i] = 0xFFFD;
+		}
+	}
+
+	return [NSString stringWithCharacters:characters length:length];
 }
 
 @end
