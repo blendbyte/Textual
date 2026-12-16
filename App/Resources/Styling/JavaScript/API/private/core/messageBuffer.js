@@ -321,7 +321,12 @@ _MessageBuffer._shownLineCount = function() /* PRIVATE */
  Only lines the view shows count: joins and quits folded into a summary (one
  line) or hidden by the Events setting take no room, and a busy channel's would
  otherwise push every message out and leave the summary alone in the view.
- No more than _bufferSizeKeptLimit() lines are kept in all. */
+ No more than _bufferSizeKeptLimit() lines are kept in all.
+ Lines shown within a screen of the view stay, and so do the hidden lines
+ between them: where thousands of lines show less than a screen (joins, quits
+ and away lines hidden in a quiet channel), the limits took the lines on
+ screen, the view was left at the end of what remained, and loading at that
+ end took the lines at the other, back and forth. */
 _MessageBuffer._enforceShownLimit = function(limit, fromTop) /* PRIVATE */
 {
 	if (_MessageBuffer._bufferCurrentSize <= limit) {
@@ -336,26 +341,63 @@ _MessageBuffer._enforceShownLimit = function(limit, fromTop) /* PRIVATE */
 
 	var keptLimit = _MessageBuffer._bufferSizeKeptLimit();
 
+	var countedCount = 0;
+
 	var numberToRemove = 0;
 
 	for (var child = ((fromTop) ? buffer.firstElementChild : buffer.lastElementChild);
 		 child !== null && (shownCount > limit || keptCount > keptLimit);
 		 child = ((fromTop) ? child.nextElementSibling : child.previousElementSibling))
 	{
-		if (_EventGroups.isShownLine(child)) {
+		var shown = _EventGroups.isShownLine(child);
+
+		if (shown && _MessageBuffer._isNearView(child)) {
+			break;
+		}
+
+		if (shown) {
 			shownCount -= 1;
 		}
 
-		if (child.id && child.id.indexOf("line-") === 0) {
+		if (_EventGroups._isLine(child)) {
 			keptCount -= 1;
 
-			numberToRemove += 1;
+			countedCount += 1;
+		}
+
+		/* Up to a line that shows: hidden lines go with the one past them.
+		 From the top, a summary comes before the lines it folds away. */
+		if (shown && (_EventGroups._isLine(child) || fromTop === false)) {
+			numberToRemove = countedCount;
 		}
 	}
 
 	if (numberToRemove > 0) {
 		_MessageBuffer.resizeBuffer(numberToRemove, fromTop);
 	}
+};
+
+/* Whether the element shows within a screen above or below what the view
+ shows. A hidden view isn't asked: that makes it lay out. */
+_MessageBuffer._isNearView = function(element) /* PRIVATE */
+{
+	var scrolledElement = _TextualScroller._scrolledElement;
+
+	if (!scrolledElement || document.hidden) {
+		return false;
+	}
+
+	var rects = element.getClientRects();
+
+	if (rects.length === 0) {
+		return false;
+	}
+
+	var viewTop = ((_TextualScroller._scrolledElementIsPage) ? 0 : scrolledElement.getBoundingClientRect().top);
+
+	var viewHeight = scrolledElement.clientHeight;
+
+	return (rects[rects.length - 1].bottom > (viewTop - viewHeight) && rects[0].top < (viewTop + (viewHeight * 2)));
 };
 
 /* Lines kept in all, shown or not (_enforceShownLimit): room for a channel
@@ -697,8 +739,13 @@ _MessageBuffer.loadMessagesDuringScrollWithPayloadPostflight = function(requestP
 
 	_MessageActions.updateJumpToPresent();
 
+	/* Newer lines that are all hidden (joins, quits and away lines in a quiet
+	 channel) leave the view at the bottom: newer ones again, else it stopped
+	 there, showing Jump to Present, until the next scroll */
 	if (before) {
 		_MessageBuffer.loadMessagesToFillView();
+	} else if (_MessageBuffer._isScrolledNearBottom()) {
+		_MessageBuffer.loadMessagesDuringScroll(false);
 	}
 };
 
@@ -791,6 +838,47 @@ _MessageBuffer.insertMessagesLoadedDuringScroll = function(requestPayload) /* PR
 	}
 
 	if (renderedMessagesCount > 0) {
+		/* What was shown stays where it was, to the pixel: older lines load
+		 while there is still some way to scroll up, and the scrolling goes on
+		 into them. Lining the old first line up with the top made the view
+		 jump and stopped the scrolling. Returns false when the line it keeps
+		 in place is gone. */
+		var keepViewInPlace = (function() {
+			if (requestPayload.toFillView) {
+				if (wasScrolledToBottom) {
+					TextualScroller.scrollToBottom();
+				}
+
+				return true;
+			}
+
+			if (!scrollAnchor || MessageBuffer.bufferElement().contains(scrollAnchor) === false) {
+				return false;
+			}
+
+			/* Now, not a frame later: it hides the date line the old first
+			 line had, which is a day the new lines show already */
+			_ChatElements.tidy();
+
+			var scrollAnchorRect = _MessageBuffer._scrollAnchorRect(scrollAnchor);
+
+			var scrollShift = ((scrollAnchorRect) ? (scrollAnchorRect.top - scrollAnchorTop) : 0);
+
+			/* By how much, not to where: while the trackpad still scrolls,
+			 WebKit adds it to the position it has by then, where a position
+			 read here is a few frames old and set it back */
+			if (scrollShift !== 0) {
+				_TextualScroller._scrolledElement.scrollBy(0, scrollShift);
+			}
+
+			return true;
+		});
+
+		/* Before the limit: it keeps the lines near the view, and lines that
+		 went in above had pushed the lines shown a screen or more down, where
+		 they were taken, and the view was left at the end of what remained */
+		keepViewInPlace();
+
 		/* Enforce size limit. This function expects the count to already be 
 		incremented which is why we call it AFTER the append. */
 		/* Value of before is reversed because we want to remove from the
@@ -808,29 +896,9 @@ _MessageBuffer.insertMessagesLoadedDuringScroll = function(requestPayload) /* PR
 			console.error(error);			
 		}
 
-		/* What was shown stays where it was, to the pixel: older lines load
-		 while there is still some way to scroll up, and the scrolling goes on
-		 into them. Lining the old first line up with the top made the view
-		 jump and stopped the scrolling. */
-		if (requestPayload.toFillView) {
-			if (wasScrolledToBottom) {
-				TextualScroller.scrollToBottom();
-			}
-		} else if (scrollAnchor && MessageBuffer.bufferElement().contains(scrollAnchor)) {
-			/* Now, not a frame later: it hides the date line the old first
-			 line had, which is a day the new lines show already */
-			_ChatElements.tidy();
-
-			var scrollAnchorRect = _MessageBuffer._scrollAnchorRect(scrollAnchor);
-
-			var scrollShift = ((scrollAnchorRect) ? (scrollAnchorRect.top - scrollAnchorTop) : 0);
-
-			/* By how much, not to where: while the trackpad still scrolls,
-			 WebKit adds it to the position it has by then, where a position
-			 read here is a few frames old and set it back */
-			if (scrollShift !== 0) {
-				_TextualScroller._scrolledElement.scrollBy(0, scrollShift);
-			}
+		/* Again: lines taken above moved it */
+		if (keepViewInPlace()) {
+			/* Kept in place */
 		} else if (before) {
 			_EventGroups.visibleElementForLine(line).scrollIntoViewAlignTop();
 		} else {
@@ -847,16 +915,16 @@ _MessageBuffer.insertMessagesLoadedDuringScroll = function(requestPayload) /* PR
  while its lines don't fill it (a busy channel's joins and quits fold into one
  summary line): then they load until there is half a view to scroll up to, the
  scrollback has no more, or the next batch would go over the hard limit, where
- loading older lines removes the newest. */
+ loading older lines removes the newest. Hidden lines don't stop it: where
+ thousands of them show less than a screen, the view had nothing to scroll and
+ loaded nothing more (the lines on screen stay, _enforceShownLimit). */
 _MessageBuffer.loadMessagesToFillView = function() /* PRIVATE */
 {
 	if (Textual.finishedLoadingHistory === false || _MessageBuffer._bufferTopIsComplete) {
 		return;
 	}
 
-	if ((_MessageBuffer._shownLineCount() + _MessageBuffer._loadMessagesBatchSize) > _MessageBuffer._bufferSizeHardLimit ||
-		(_MessageBuffer._bufferCurrentSize + _MessageBuffer._loadMessagesTotalLimit()) > _MessageBuffer._bufferSizeKeptLimit())
-	{
+	if ((_MessageBuffer._shownLineCount() + _MessageBuffer._loadMessagesBatchSize) > _MessageBuffer._bufferSizeHardLimit) {
 		return;
 	}
 
@@ -1125,6 +1193,14 @@ _MessageBuffer._isScrolledNearTop = function() /* PRIVATE */
 	return (scrolledElement.scrollTop <= scrolledElement.clientHeight);
 };
 
+/* Newer lines too, a screen before the bottom */
+_MessageBuffer._isScrolledNearBottom = function() /* PRIVATE */
+{
+	var scrolledElement = _TextualScroller._scrolledElement;
+
+	return ((scrolledElement.scrollHeight - scrolledElement.scrollTop - scrolledElement.clientHeight) <= scrolledElement.clientHeight);
+};
+
 /* Scrolling */
 _MessageBuffer._documentScrolledCallback = function(scrolledUpward) /* PRIVATE */
 {
@@ -1136,10 +1212,41 @@ _MessageBuffer._documentScrolledCallback = function(scrolledUpward) /* PRIVATE *
 		_MessageBuffer.cancelHardLimitResize();
 	}
 
-	if (scrolledUpward === false && TextualScroller.isScrolledToBottom()) {
+	if (scrolledUpward === false && _MessageBuffer._isScrolledNearBottom()) {
 		_MessageBuffer.loadMessagesDuringScroll(false);
+	}
 
+	if (scrolledUpward === false && TextualScroller.isScrolledToBottom()) {
 		_MessageBuffer.scheduleHardLimitResize();
+	}
+};
+
+/* Scrolling on at the top or the bottom, or in a view its lines don't fill:
+ there the view doesn't move, and no scroll event comes. Lines that were all
+ hidden (joins, quits and away lines in a quiet channel), or a page that got
+ shorter, left the view there with more lines to load, and Jump to Present
+ showed at a bottom with no way to scroll down. Each turn of the wheel or
+ swipe asks again. */
+_MessageBuffer._wheelScrolledCallback = function(event) /* PRIVATE */
+{
+	if (!_TextualScroller._scrolledElement || event.deltaY === 0) {
+		return;
+	}
+
+	if (event.deltaY < 0) {
+		if (_MessageBuffer._bufferTopIsComplete === false &&
+			_MessageBuffer._loadingMessagesBeforeLineDuringScroll === false &&
+			_MessageBuffer._isScrolledNearTop())
+		{
+			_MessageBuffer.loadMessagesDuringScroll(true);
+		}
+	} else {
+		if (_MessageBuffer._bufferBottomIsComplete === false &&
+			_MessageBuffer._loadingMessagesAfterLineDuringScroll === false &&
+			_MessageBuffer._isScrolledNearBottom())
+		{
+			_MessageBuffer.loadMessagesDuringScroll(false);
+		}
 	}
 };
 
@@ -1198,21 +1305,4 @@ MessageBuffer.jumpToLine = function(lineNumber, callbackFunction) /* PUBLIC */
 document.addEventListener("scrolledUpward", _MessageBuffer._documentScrolledUpwardCallback, false);
 document.addEventListener("scrolledDownward", _MessageBuffer._documentScrolledDownwardCallback, false);
 
-/* A view its lines don't fill can't scroll, so it gets no scroll events:
- scrolling up there loads older lines too */
-_MessageBuffer._wheelScrolled = function(event) /* PRIVATE */
-{
-	if (event.deltaY >= 0) {
-		return;
-	}
-
-	var scrolledElement = _TextualScroller._scrolledElement;
-
-	if (!scrolledElement || scrolledElement.scrollHeight > scrolledElement.clientHeight) {
-		return;
-	}
-
-	_MessageBuffer.loadMessagesDuringScroll(true);
-};
-
-window.addEventListener("wheel", _MessageBuffer._wheelScrolled, {"passive" : true});
+window.addEventListener("wheel", _MessageBuffer._wheelScrolledCallback, {"passive" : true});
