@@ -3730,12 +3730,14 @@ async def scenario_query_scroll(client):
 async def scenario_scrollback(client):
 	"""A busy channel's scrollback to scroll back through: #scrollback gets two
 	days of lines, 2400 numbered messages ("message 0001" is the oldest) with runs
-	of joins and quits between them, then half a day of nothing but joins, quits
-	and members going away and back (4800 lines, the away lines hidden by
-	default), then a join or a quit every two seconds. Scrolling up goes
-	back steadily to message 0001: the view doesn't jump, flicker or stop at the
-	top while earlier lines load, and "Loading earlier messages…" doesn't stay.
-	Stays connected (Ctrl-C to stop)."""
+	of joins and quits between them, then half a day of joins, quits and members
+	going away and back (12000 lines, the away lines hidden by default) with
+	40 "night message"s, then a join or a quit every two seconds. Scrolling up
+	goes back steadily to message 0001: the view doesn't jump, flicker or stop
+	at the top while earlier lines load, and "Loading earlier messages…"
+	doesn't stay. Scrolling back down reaches the present without landing at a
+	bottom that shows Jump to Present. With joins, parts and quits hidden too,
+	the same. Stays connected (Ctrl-C to stop)."""
 	if not await client.register_with_capabilities("server-time away-notify"):
 		return
 
@@ -3767,11 +3769,12 @@ async def scenario_scrollback(client):
 		if number % 200 == 0:
 			await client.collect(0.2)
 
-	# The last half day only joins, quits and members going away and coming
-	# back, as a quiet channel overnight: the nearest message to keep in place
-	# is then more than a buffer away, and two in three lines are away lines,
-	# which Settings hides by default
-	quiet = 800
+	# The last half day is a quiet channel overnight: joins, quits and members
+	# going away and coming back, with a message every 300 lines ("night
+	# message 01" to "40"). Two in three lines are away lines, which Settings
+	# hides by default; with joins and quits hidden too, thousands of lines
+	# show less than a screen
+	quiet = 2000
 	quiet_spacing = datetime.timedelta(hours=12) / quiet
 
 	for guest in range(1, (quiet + 1)):
@@ -3783,6 +3786,11 @@ async def scenario_scrollback(client):
 		for nickname in nicknames[(guest % 2)::2]:
 			await client.send(f"{stamp}:{nickname}!{nickname[0]}@{nickname}.test AWAY :Auto away")
 			await client.send(f"{stamp}:{nickname}!{nickname[0]}@{nickname}.test AWAY")
+
+		if guest % 50 == 0:
+			nickname = nicknames[(guest // 50) % len(nicknames)]
+
+			await client.send(f"{stamp}:{nickname}!{nickname[0]}@{nickname}.test PRIVMSG {channel} :night message {(guest // 50):02d}")
 
 		if guest % 100 == 0:
 			await client.collect(0.2)
