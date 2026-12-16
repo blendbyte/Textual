@@ -105,11 +105,15 @@ NS_ASSUME_NONNULL_BEGIN
 			   numberOfLinesAfter:(NSUInteger)numberOfLinesAfter
 				  completionBlock:(void (^)(NSArray<NSDictionary<NSString *,id> *> * _Nonnull))completionBlock;
 
+/* lineTime: when the line was received (0 when not known), to find where it
+ was once the scrollback no longer has it */
 - (void)renderLogLinesBeforeLineNumber:(NSString *)lineNumber
+							  lineTime:(NSTimeInterval)lineTime
 				  maximumNumberOfLines:(NSUInteger)maximumNumberOfLines
 					   completionBlock:(void (^)(NSArray<NSDictionary<NSString *, id> *> *))completionBlock;
 
 - (void)renderLogLinesAfterLineNumber:(NSString *)lineNumber
+							 lineTime:(NSTimeInterval)lineTime
 				 maximumNumberOfLines:(NSUInteger)maximumNumberOfLines
 					  completionBlock:(void (^)(NSArray<NSDictionary<NSString *, id> *> *))completionBlock;
 

@@ -264,6 +264,21 @@ completionHandler:(void (^)(TLOMessageArchiveSearchPage *page))completionHandler
 		scrollbackTime:(NSTimeInterval)scrollbackTime
 	 completionHandler:(void (^)(NSArray<TLOMessageArchiveResult *> *messages, NSUInteger anchorIndex))completionHandler;
 
+/* Where a line the scrollback no longer has (trimmed to its limit) is in
+ the archive, past the scrollback (as above): its own message by line id,
+ else with its time, the nearest message on one side of it (newer: the
+ oldest after it; else the newest at or before it: messages of its time
+ count as before it, as a message comes before the joins and quits
+ received with it). 0 when there is none. The completion handler is called
+ on a background queue. */
+- (void)rowIdAtLineId:(NSString *)lineId
+				 time:(NSTimeInterval)time
+				newer:(BOOL)newer
+			   inView:(NSString *)viewId
+	 scrollbackLineId:(nullable NSString *)scrollbackLineId
+	   scrollbackTime:(NSTimeInterval)scrollbackTime
+	completionHandler:(void (^)(int64_t rowId))completionHandler;
+
 /* For suggestions while typing from: and in:: who wrote and the
  channels and queries written in, most recent first, up to limit each */
 - (void)namesWithLimit:(NSUInteger)limit completionHandler:(void (^)(NSArray<NSString *> * _Nullable nicknames, NSArray<NSString *> * _Nullable viewNames))completionHandler; // nil when a search or quitting stopped it

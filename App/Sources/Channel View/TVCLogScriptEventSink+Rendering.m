@@ -179,16 +179,20 @@ NS_ASSUME_NONNULL_BEGIN
 		return;
 	}
 
+	NSTimeInterval lineTime = MAX(0, [[self.class objectValueToCommon:arguments[2]] doubleValue]);
+
 	void (^renderCompletionBlock)(NSArray *) = ^(NSArray<NSDictionary<NSString *, id> *> *renderedLogLines) {
 		contextCompletionBlock(renderedLogLines);
 	};
 
 	if (after == NO) {
 		[context.viewController renderLogLinesBeforeLineNumber:lineNumber
+													  lineTime:lineTime
 										  maximumNumberOfLines:maximumNumberOfLines
 											   completionBlock:renderCompletionBlock];
 	} else {
 		[context.viewController renderLogLinesAfterLineNumber:lineNumber
+													 lineTime:lineTime
 										 maximumNumberOfLines:maximumNumberOfLines
 											  completionBlock:renderCompletionBlock];
 	}

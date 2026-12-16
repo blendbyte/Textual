@@ -150,20 +150,20 @@ appPrivate.copySelectionWhenPermitted = function(callbackFunction)
 	window.webkit.messageHandlers.copySelectionWhenPermitted.postMessage(dataValue);
 };
 
-appPrivate.renderMessagesBefore = function(lineNumber, maximumNumberOfLines, callbackFunction)
+appPrivate.renderMessagesBefore = function(lineNumber, maximumNumberOfLines, lineTime, callbackFunction)
 {
 	var promiseIndex = appInternal.makePromise(callbackFunction);
 
-	var dataValue = {"promiseIndex" : promiseIndex, "values" : [lineNumber, maximumNumberOfLines]};
+	var dataValue = {"promiseIndex" : promiseIndex, "values" : [lineNumber, maximumNumberOfLines, (lineTime || 0)]};
 
 	window.webkit.messageHandlers.renderMessagesBefore.postMessage(dataValue);
 };
 
-appPrivate.renderMessagesAfter = function(lineNumber, maximumNumberOfLines, callbackFunction)
+appPrivate.renderMessagesAfter = function(lineNumber, maximumNumberOfLines, lineTime, callbackFunction)
 {
 	var promiseIndex = appInternal.makePromise(callbackFunction);
 
-	var dataValue = {"promiseIndex" : promiseIndex, "values" : [lineNumber, maximumNumberOfLines]};
+	var dataValue = {"promiseIndex" : promiseIndex, "values" : [lineNumber, maximumNumberOfLines, (lineTime || 0)]};
 
 	window.webkit.messageHandlers.renderMessagesAfter.postMessage(dataValue);
 };

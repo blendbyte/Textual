@@ -118,8 +118,8 @@ NS_ASSUME_NONNULL_BEGIN
 			@"notifyJumpToLineCallback" : @"snn",
 			@"notifyLinesAddedToView" : @"a+",
 			@"notifyLinesRemovedFromView" : @"a+",
-			@"renderMessagesAfter" : @"sn",
-			@"renderMessagesBefore" : @"sn",
+			@"renderMessagesAfter" : @"snn",
+			@"renderMessagesBefore" : @"snn",
 			@"renderMessageWithSiblings" : @"snn",
 
 			/* Styles */
