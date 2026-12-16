@@ -1737,17 +1737,17 @@ NSString * const TVCLogControllerViewFinishedLoadingNotification = @"TVCLogContr
 #pragma mark -
 #pragma mark History
 
-- (void)renderLogLinesBeforeLineNumber:(NSString *)lineNumber maximumNumberOfLines:(NSUInteger)maximumNumberOfLines completionBlock:(void (^)(NSArray<NSDictionary<NSString *, id> *> *))completionBlock
+- (void)renderLogLinesBeforeLineNumber:(NSString *)lineNumber lineTime:(NSTimeInterval)lineTime maximumNumberOfLines:(NSUInteger)maximumNumberOfLines completionBlock:(void (^)(NSArray<NSDictionary<NSString *, id> *> *))completionBlock
 {
-	[self _renderLogLinesAfter:NO lineNumber:lineNumber maximumNumberOfLines:maximumNumberOfLines completionBlock:completionBlock];
+	[self _renderLogLinesAfter:NO lineNumber:lineNumber lineTime:lineTime maximumNumberOfLines:maximumNumberOfLines completionBlock:completionBlock];
 }
 
-- (void)renderLogLinesAfterLineNumber:(NSString *)lineNumber maximumNumberOfLines:(NSUInteger)maximumNumberOfLines completionBlock:(void (^)(NSArray<NSDictionary<NSString *, id> *> *))completionBlock
+- (void)renderLogLinesAfterLineNumber:(NSString *)lineNumber lineTime:(NSTimeInterval)lineTime maximumNumberOfLines:(NSUInteger)maximumNumberOfLines completionBlock:(void (^)(NSArray<NSDictionary<NSString *, id> *> *))completionBlock
 {
-	[self _renderLogLinesAfter:YES lineNumber:lineNumber maximumNumberOfLines:maximumNumberOfLines completionBlock:completionBlock];
+	[self _renderLogLinesAfter:YES lineNumber:lineNumber lineTime:lineTime maximumNumberOfLines:maximumNumberOfLines completionBlock:completionBlock];
 }
 
-- (void)_renderLogLinesAfter:(BOOL)after lineNumber:(NSString *)lineNumber maximumNumberOfLines:(NSUInteger)maximumNumberOfLines completionBlock:(void (^)(NSArray<NSDictionary<NSString *, id> *> *))completionBlock
+- (void)_renderLogLinesAfter:(BOOL)after lineNumber:(NSString *)lineNumber lineTime:(NSTimeInterval)lineTime maximumNumberOfLines:(NSUInteger)maximumNumberOfLines completionBlock:(void (^)(NSArray<NSDictionary<NSString *, id> *> *))completionBlock
 {
 	NSParameterAssert(lineNumber != nil);
 	NSParameterAssert(maximumNumberOfLines > 0);
@@ -1765,7 +1765,7 @@ NSString * const TVCLogControllerViewFinishedLoadingNotification = @"TVCLogContr
 	NSString *archiveViewId = [self _archiveViewId];
 
 	TVCLogControllerPrintingBlock operationBlock = ^(id operation) {
-		void (^historicLogCompletionBlock)(NSArray *) = ^(NSArray<TVCLogLine *> *entries) {
+		void (^continueBlock)(NSArray *) = ^(NSArray<TVCLogLine *> *entries) {
 			if ([operation isCancelled] || self.historyGeneration != historyGeneration) {
 				return;
 			}
@@ -1783,6 +1783,25 @@ NSString * const TVCLogControllerViewFinishedLoadingNotification = @"TVCLogContr
 			}
 
 			[self _renderLogLinesAfterLineNumberPostFlight:entries completionBlock:completionBlock];
+		};
+
+		void (^historicLogCompletionBlock)(NSArray *) = ^(NSArray<TVCLogLine *> *entries) {
+			if (entries.count > 0 || archiveViewId == nil) {
+				continueBlock(entries);
+
+				return;
+			}
+
+			[self _continueFromLineNumber:lineNumber
+								 lineTime:lineTime
+									after:after
+						intoArchiveOfView:archiveViewId
+					 maximumNumberOfLines:maximumNumberOfLines
+						historyGeneration:historyGeneration
+						  completionBlock:completionBlock
+							 presentBlock:^{
+				continueBlock(entries);
+			}];
 		};
 
 		IRCTreeItem *associatedItem = self.associatedItem;
@@ -2106,6 +2125,64 @@ NSString * const TVCLogControllerViewFinishedLoadingNotification = @"TVCLogContr
 			[logLines addObjectsFromArray:entries];
 
 			[self _renderLogLinesAfterLineNumberPostFlight:logLines completionBlock:completionBlock];
+		}];
+	}];
+}
+
+/* Nothing next to a line: if the scrollback no longer has it (trimmed to its
+ limit while the page showed it), the lines next to it come from the archive.
+ Nothing came back before, and the page took that for the end of the chat: it
+ stopped there, with the lines before or after it missing, and scrolling back
+ a busy channel jumped days with no way to scroll down. A message is in the
+ archive itself; for other lines, the archive's nearest message by the line's
+ time (0 when the page doesn't know it). presentBlock: the scrollback has the
+ line. */
+- (void)_continueFromLineNumber:(NSString *)lineNumber
+					   lineTime:(NSTimeInterval)lineTime
+						  after:(BOOL)after
+			  intoArchiveOfView:(NSString *)viewId
+		   maximumNumberOfLines:(NSUInteger)maximumNumberOfLines
+			  historyGeneration:(NSUInteger)historyGeneration
+				completionBlock:(void (^)(NSArray<NSDictionary<NSString *, id> *> *))completionBlock
+				   presentBlock:(void (^)(void))presentBlock
+{
+	[sharedHistoricLog() fetchUniqueIdentifiers:@[lineNumber] forItem:self.associatedItem completionBlock:^(NSSet<NSString *> *present) {
+		if (present.count > 0) {
+			presentBlock();
+
+			return;
+		}
+
+		[self _fetchOldestScrollbackLine:^(TVCLogLine *oldestLine) {
+			[sharedMessageArchive() rowIdAtLineId:lineNumber
+											 time:lineTime
+											newer:(after == NO)
+										   inView:viewId
+								 scrollbackLineId:oldestLine.uniqueIdentifier
+								   scrollbackTime:((oldestLine) ? oldestLine.receivedAt.timeIntervalSince1970 : DBL_MAX)
+								completionHandler:^(int64_t rowId) {
+				if (self.historyGeneration != historyGeneration) {
+					return;
+				}
+
+				NSString *archiveLineNumber = nil;
+
+				if (rowId != 0) {
+					archiveLineNumber = [_archiveLinePrefix stringByAppendingFormat:@"%lld", rowId];
+				} else if (lineTime > 0) {
+					/* No message past the scrollback on that side of the line:
+					 older, all of them are before it; newer, the archive has
+					 nothing older than the line (kept for fewer days than the
+					 scrollback goes back), so the scrollback from its start */
+					archiveLineNumber = _archiveBoundaryLineNumber;
+				} else {
+					[self _renderLogLinesAfterLineNumberPostFlight:@[] completionBlock:completionBlock];
+
+					return;
+				}
+
+				[self _renderArchiveLinesAfter:after lineNumber:archiveLineNumber maximumNumberOfLines:maximumNumberOfLines completionBlock:completionBlock];
+			}];
 		}];
 	}];
 }

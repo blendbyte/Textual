@@ -657,13 +657,15 @@ _MessageBuffer.loadMessagesDuringScrollWithPayload = function(requestPayload) /*
 
 	var shownCount = 0;
 
-	var fetchBatch = (function(fromLineNumber) {
+	/* With the line's time: once the scrollback no longer has the line
+	 (trimmed to its limit), the app finds where it was in the archive */
+	var fetchBatch = (function(fromLineNumber, fromLineTime) {
 		console.log("Loading messages before (" + before  + ") line " + fromLineNumber);
 
 		if (before) {
-			appPrivate.renderMessagesBefore(fromLineNumber, batchSize, batchCallback);
+			appPrivate.renderMessagesBefore(fromLineNumber, batchSize, fromLineTime, batchCallback);
 		} else {
-			appPrivate.renderMessagesAfter(fromLineNumber, batchSize, batchCallback);
+			appPrivate.renderMessagesAfter(fromLineNumber, batchSize, fromLineTime, batchCallback);
 		}
 	});
 
@@ -692,7 +694,7 @@ _MessageBuffer.loadMessagesDuringScrollWithPayload = function(requestPayload) /*
 			/* What came so far goes in if asking for more fails: the request
 			 has to end, else every later one is turned away */
 			try {
-				fetchBatch(next.lineNumber);
+				fetchBatch(next.lineNumber, next.timestamp);
 
 				return;
 			} catch (error) {
@@ -713,7 +715,7 @@ _MessageBuffer.loadMessagesDuringScrollWithPayload = function(requestPayload) /*
 	/* Define logic that will be performed when 
 	are are ready to load the messages. */
 	var loadMessagesLogic = (function() {
-		fetchBatch(lineNumberContents);
+		fetchBatch(lineNumberContents, parseFloat(line.dataset.timestamp));
 	});
 
 	/* Present loading indicator then trigger logic. */

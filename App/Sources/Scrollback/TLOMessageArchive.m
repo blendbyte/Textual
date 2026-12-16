@@ -237,6 +237,7 @@ NS_ASSUME_NONNULL_BEGIN
 + (NSArray<TLOMessageArchiveResult *> *)_messagesAround:(TLOMessageArchiveResult *)result count:(NSUInteger)count inDatabase:(sqlite3 *)database;
 + (nullable NSArray<NSString *> *)_namesInColumn:(NSString *)column limit:(NSUInteger)limit inDatabase:(sqlite3 *)database; // nil when interrupted
 + (NSArray<TLOMessageArchiveResult *> *)_messagesInView:(NSString *)viewId rowId:(int64_t)rowId before:(NSUInteger)before after:(NSUInteger)after scrollbackLineId:(nullable NSString *)scrollbackLineId scrollbackTime:(NSTimeInterval)scrollbackTime anchorIndex:(NSUInteger *)anchorIndex inDatabase:(sqlite3 *)database;
++ (int64_t)_rowIdAtLineId:(NSString *)lineId time:(NSTimeInterval)time newer:(BOOL)newer inView:(NSString *)viewId scrollbackLineId:(nullable NSString *)scrollbackLineId scrollbackTime:(NSTimeInterval)scrollbackTime inDatabase:(sqlite3 *)database;
 @end
 
 NSString * const TLOMessageArchiveDidArchiveHighlightsNotification = @"TLOMessageArchiveDidArchiveHighlightsNotification";
@@ -2543,6 +2544,33 @@ completionHandler:(void (^)(TLOMessageArchiveSearchPage *page))completionHandler
 		}
 
 		completionHandler(messages, anchorIndex);
+	});
+}
+
+- (void)rowIdAtLineId:(NSString *)lineId
+				 time:(NSTimeInterval)time
+				newer:(BOOL)newer
+			   inView:(NSString *)viewId
+	 scrollbackLineId:(nullable NSString *)scrollbackLineId
+	   scrollbackTime:(NSTimeInterval)scrollbackTime
+	completionHandler:(void (^)(int64_t rowId))completionHandler
+{
+	NSParameterAssert(lineId != nil);
+	NSParameterAssert(viewId != nil);
+	NSParameterAssert(completionHandler != nil);
+
+	[self _interruptNamesQuery];
+
+	dispatch_async(self.searchQueue, ^{
+		int64_t rowId = 0;
+
+		sqlite3 *database = [self _openSearchDatabase];
+
+		if (database) {
+			rowId = [TLOMessageArchiveQuery _rowIdAtLineId:lineId time:time newer:newer inView:viewId scrollbackLineId:scrollbackLineId scrollbackTime:scrollbackTime inDatabase:database];
+		}
+
+		completionHandler(rowId);
 	});
 }
 

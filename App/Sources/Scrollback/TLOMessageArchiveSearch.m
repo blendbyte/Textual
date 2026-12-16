@@ -741,23 +741,18 @@ static NSString * _Nullable TLOMessageArchiveColumnString(sqlite3_stmt *statemen
 	return [messages copy];
 }
 
-/* See -[TLOMessageArchive messagesInView:rowId:before:after:scrollbackLineId:scrollbackTime:completionHandler:] */
-+ (NSArray<TLOMessageArchiveResult *> *)_messagesInView:(NSString *)viewId
-												   rowId:(int64_t)rowId
-												  before:(NSUInteger)before
-												   after:(NSUInteger)after
-										scrollbackLineId:(nullable NSString *)scrollbackLineId
-										  scrollbackTime:(NSTimeInterval)scrollbackTime
-											 anchorIndex:(NSUInteger *)anchorIndex
-											  inDatabase:(sqlite3 *)database
+/* Where the scrollback starts, as (time, id): its first line's own row
+ when the archive has it (messages of the same time stay in order), else
+ the time (after every message of that time: those the scrollback has are
+ left out by their line ids, and those it no longer has were before its
+ first line, a join or the like, which the archive doesn't keep) */
++ (NSArray<NSNumber *> *)_scrollbackStartInView:(NSString *)viewId
+							   scrollbackLineId:(nullable NSString *)scrollbackLineId
+								 scrollbackTime:(NSTimeInterval)scrollbackTime
+									 inDatabase:(sqlite3 *)database
 {
-	*anchorIndex = NSNotFound;
-
-	/* Where the scrollback starts, as (time, id): its first line's own row
-	 when the archive has it (messages of the same time stay in order), else
-	 the time (before every message of that time) */
 	NSNumber *startTime = @(scrollbackTime);
-	NSNumber *startRowId = @0;
+	NSNumber *startRowId = @(INT64_MAX);
 
 	if (scrollbackLineId) {
 		sqlite3_stmt *statement = [self _prepare:@"SELECT time, id FROM messages WHERE view_key = (SELECT id FROM views WHERE view_id = ?) AND line_id = ? AND line_id <> ''" arguments:@[viewId, scrollbackLineId] inDatabase:database];
@@ -772,8 +767,77 @@ static NSString * _Nullable TLOMessageArchiveColumnString(sqlite3_stmt *statemen
 		}
 	}
 
+	return @[startTime, startRowId];
+}
+
+/* See -[TLOMessageArchive rowIdAtLineId:time:newer:inView:scrollbackLineId:scrollbackTime:completionHandler:] */
++ (int64_t)_rowIdAtLineId:(NSString *)lineId
+					 time:(NSTimeInterval)time
+					newer:(BOOL)newer
+				   inView:(NSString *)viewId
+		 scrollbackLineId:(nullable NSString *)scrollbackLineId
+		   scrollbackTime:(NSTimeInterval)scrollbackTime
+			   inDatabase:(sqlite3 *)database
+{
+	NSArray<NSNumber *> *start = [self _scrollbackStartInView:viewId scrollbackLineId:scrollbackLineId scrollbackTime:scrollbackTime inDatabase:database];
+
+	NSString *before = @"SELECT m.id FROM messages m JOIN views v ON v.id = m.view_key WHERE v.view_id = ? AND (m.time, m.id) < (?, ?)";
+
+	NSMutableArray<NSString *> *queries = [NSMutableArray arrayWithObject:[before stringByAppendingString:@" AND m.line_id = ? AND m.line_id <> ''"]];
+	NSMutableArray<NSArray *> *queryArguments = [NSMutableArray arrayWithObject:@[viewId, start[0], start[1], lineId]];
+
+	if (time > 0) {
+		if (newer) {
+			[queries addObject:[before stringByAppendingString:@" AND m.time > ? ORDER BY m.time, m.id LIMIT 1"]];
+		} else {
+			[queries addObject:[before stringByAppendingString:@" AND m.time <= ? ORDER BY m.time DESC, m.id DESC LIMIT 1"]];
+		}
+
+		[queryArguments addObject:@[viewId, start[0], start[1], @(time)]];
+	}
+
+	for (NSUInteger index = 0; index < queries.count; index++) {
+		sqlite3_stmt *statement = [self _prepare:queries[index] arguments:queryArguments[index] inDatabase:database];
+
+		if (statement == NULL) {
+			return 0;
+		}
+
+		int64_t rowId = 0;
+
+		if (sqlite3_step(statement) == SQLITE_ROW) {
+			rowId = sqlite3_column_int64(statement, 0);
+		}
+
+		sqlite3_finalize(statement);
+
+		if (rowId != 0) {
+			return rowId;
+		}
+	}
+
+	return 0;
+}
+
+/* See -[TLOMessageArchive messagesInView:rowId:before:after:scrollbackLineId:scrollbackTime:completionHandler:] */
++ (NSArray<TLOMessageArchiveResult *> *)_messagesInView:(NSString *)viewId
+												   rowId:(int64_t)rowId
+												  before:(NSUInteger)before
+												   after:(NSUInteger)after
+										scrollbackLineId:(nullable NSString *)scrollbackLineId
+										  scrollbackTime:(NSTimeInterval)scrollbackTime
+											 anchorIndex:(NSUInteger *)anchorIndex
+											  inDatabase:(sqlite3 *)database
+{
+	*anchorIndex = NSNotFound;
+
+	NSArray<NSNumber *> *start = [self _scrollbackStartInView:viewId scrollbackLineId:scrollbackLineId scrollbackTime:scrollbackTime inDatabase:database];
+
+	NSNumber *startTime = start[0];
+	NSNumber *startRowId = start[1];
+
 	/* The point: the message, or where the scrollback starts */
-	NSArray *point = @[startTime, startRowId];
+	NSArray *point = start;
 
 	TLOMessageArchiveResult *anchor = nil;
 
