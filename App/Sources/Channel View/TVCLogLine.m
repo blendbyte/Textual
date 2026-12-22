@@ -46,6 +46,7 @@
 #import "TPCThemeController.h"
 #import "TPCTheme.h"
 #import "TLOFileLoggerPrivate.h"
+#import "TLOLocalization.h"
 #import "TVCLogLineInternal.h"
 
 NS_ASSUME_NONNULL_BEGIN
@@ -57,6 +58,8 @@ NSString * const TVCLogLineNoticeNicknameFormat	= @"-%@-";
 NSString * const TVCLogLineSpecialNoticeMessageFormat = @"[%@]: %@";
 
 NSString * const TVCLogLineDefaultCommandValue = @"-100";
+
+NSString * const TVCLogLineDisconnectCommandValue = @"disconnect";
 
 @interface TVCLogLine ()
 @property (readonly, copy) NSDictionary<NSString *, id> *dictionaryValue;
@@ -175,9 +178,38 @@ DESIGNATED_INITIALIZER_EXCEPTION_BODY_END
 
 	self->_sessionIdentifier = [aDecoder decodeIntegerForKey:@"sessionIdentifier"];
 
+	[self tagSavedDisconnect];
+
 	[self computeNicknameColorStyle];
 
 	return YES;
+}
+
+/* Disconnects saved before they had a command of their own have the default
+ one: they are known by their text, in the language the app is in now */
+- (void)tagSavedDisconnect
+{
+	if (self->_lineType != TVCLogLineTypeDebug || [self->_command isEqualToString:TVCLogLineDefaultCommandValue] == NO) {
+		return;
+	}
+
+	static NSSet<NSString *> *disconnectMessages = nil;
+
+	static dispatch_once_t onceToken;
+
+	dispatch_once(&onceToken, ^{
+		disconnectMessages = [NSSet setWithArray:@[
+			TXTLS(@"IRC[9b4-10]"),
+			TXTLS(@"IRC[drg-b7]"),
+			TXTLS(@"IRC[zro-bg]"),
+			TXTLS(@"IRC[wcl-po]"),
+			TXTLS(@"IRC[isx-fi]")
+		]];
+	});
+
+	if ([disconnectMessages containsObject:self->_messageBody]) {
+		self->_command = TVCLogLineDisconnectCommandValue;
+	}
 }
 
 - (void)populateDefaultsPostflight

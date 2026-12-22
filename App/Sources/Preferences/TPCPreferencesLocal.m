@@ -687,7 +687,8 @@ NSNotificationName const TPCPreferencesPreventSleepWhileConnectedChangedNotifica
 			@"Event Display -> Away Changes",
 			@"Event Display -> Kicks",
 			@"Event Display -> Mode Changes",
-			@"Event Display -> Topic Changes"
+			@"Event Display -> Topic Changes",
+			@"Event Display -> Disconnects"
 		];
 	});
 
@@ -735,7 +736,8 @@ NSNotificationName const TPCPreferencesPreventSleepWhileConnectedChangedNotifica
 		@"back" : @(TPCEventKindAwayChanges),
 		@"kick" : @(TPCEventKindKicks),
 		@"mode" : @(TPCEventKindModeChanges),
-		@"topic" : @(TPCEventKindTopicChanges)
+		@"topic" : @(TPCEventKindTopicChanges),
+		@"disconnect" : @(TPCEventKindDisconnects) // debug lines of that command (eventGroups.js)
 	};
 
 	NSMutableDictionary<NSString *, NSString *> *displayByLineType = [NSMutableDictionary dictionary];

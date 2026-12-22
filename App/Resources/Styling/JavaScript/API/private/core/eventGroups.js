@@ -101,6 +101,10 @@ _EventGroups._applyDisplay = function() /* PRIVATE */
 	for (var lineType in _EventGroups.display) {
 		var selector = "div.line[id][data-line-type=\"" + lineType + "\"]";
 
+		if (_EventGroups._debugCommandKinds.indexOf(lineType) >= 0) {
+			selector = "div.line[id][data-line-type=\"debug\"][data-command=\"" + lineType + "\"]";
+		}
+
 		if (_EventGroups.display[lineType] === "hide") {
 			rules.push(selector + " { display: none !important; }");
 		} else if (_EventGroups.display[lineType] === "dim") {
@@ -143,10 +147,29 @@ _EventGroups._isLine = function(element) /* PRIVATE */
 	return Boolean(element && element.id && element.id.indexOf("line-") === 0);
 };
 
+/* The kind Settings shows, dims or hides a line as: its line type, or for
+ these debug lines, its command (a disconnect printed in a channel) */
+_EventGroups._debugCommandKinds = ["disconnect"]; /* PRIVATE */
+
+_EventGroups.displayKind = function(lineType, command) /* PRIVATE */
+{
+	if (lineType === "debug" && _EventGroups._debugCommandKinds.indexOf(command) >= 0) {
+		return command;
+	}
+
+	return lineType;
+};
+
 /* Hidden by its kind: not part of any count, and no gap in a run either */
 _EventGroups.isHiddenLine = function(element) /* PRIVATE */
 {
-	return (_EventGroups._isLine(element) && _EventGroups.display[element.getAttribute("data-line-type")] === "hide");
+	if (_EventGroups._isLine(element) === false) {
+		return false;
+	}
+
+	var kind = _EventGroups.displayKind(element.getAttribute("data-line-type"), element.getAttribute("data-command"));
+
+	return (_EventGroups.display[kind] === "hide");
 };
 
 /* Takes a line of the view: a line that isn't hidden or folded away, or a

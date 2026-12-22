@@ -39,6 +39,10 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/* The command of the "Disconnected…" line printed in each channel, which
+ Settings can dim or hide (the server console's copy has the default) */
+TEXTUAL_EXTERN NSString * const TVCLogLineDisconnectCommandValue;
+
 @interface TVCLogLine ()
 /* How each of highlightKeywords matches, in the same order: a
  TXNicknameHighlightMatchType or IRCHighlightKeywordMatchTypeEveryMessage.

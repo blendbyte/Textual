@@ -66,6 +66,7 @@
 #import "TVCLogControllerPrivate.h"
 #import "TVCLogControllerInlineMediaServicePrivate.h"
 #import "TVCLogControllerOperationQueuePrivate.h"
+#import "TVCLogLinePrivate.h"
 #import "TVCLogRenderer.h"
 #import "TVCLogViewPrivate.h"
 #import "TVCMainWindowPrivate.h"
@@ -324,7 +325,7 @@ NS_ASSUME_NONNULL_BEGIN
 					continue;
 				}
 
-				[self printDebugInformation:disconnectMessage inChannel:channel];
+				[self printDebugInformation:disconnectMessage inChannel:channel asCommand:TVCLogLineDisconnectCommandValue];
 			}
 		}
 

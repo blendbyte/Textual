@@ -188,6 +188,7 @@ typedef NS_ENUM(NSUInteger, TPCEventKind) {
 	TPCEventKindKicks,
 	TPCEventKindModeChanges,
 	TPCEventKindTopicChanges,
+	TPCEventKindDisconnects, // in channels; the server console shows them all
 	TPCEventKindCount
 };
 
