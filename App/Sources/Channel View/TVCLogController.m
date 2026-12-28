@@ -4009,6 +4009,19 @@ NS_INLINE BOOL _lineTypeIsGroupable(TVCLogLineType lineType)
 
 	self.messageActionsAvailabilitySent = messageActionsAvailability;
 
+	/* The server console shows every disconnect, as it shows connecting */
+	NSDictionary *eventDisplay = nil;
+
+	if (channel) {
+		eventDisplay = channel.eventDisplayByLineType;
+	} else {
+		NSMutableDictionary *consoleEventDisplay = [[TPCPreferences eventDisplayByLineType] mutableCopy];
+
+		[consoleEventDisplay removeObjectForKey:@"disconnect"];
+
+		eventDisplay = consoleEventDisplay;
+	}
+
 	[self _evaluateFunction:@"_Textual.viewFinishedLoading"
 			  withArguments:
 	 @[
@@ -4019,7 +4032,7 @@ NS_INLINE BOOL _lineTypeIsGroupable(TVCLogLineType lineType)
 			  @"textSizeMultiplier" : @(textSizeMultiplier),
 			  @"scrollbackLimit" : @(scrollbackLimit),
 			  @"collapseGeneralEvents" : @((channel) ? channel.collapsesEvents : [TPCPreferences collapseEvents]),
-			  @"eventDisplay" : ((channel) ? channel.eventDisplayByLineType : [TPCPreferences eventDisplayByLineType]),
+			  @"eventDisplay" : eventDisplay,
 			  @"messageActions" : messageActionsAvailability,
 			  @"chatElementStrings" : @{
 				  @"today" : TXFormatDate([NSDate date], NSDateFormatterLongStyle, NSDateFormatterNoStyle, YES),

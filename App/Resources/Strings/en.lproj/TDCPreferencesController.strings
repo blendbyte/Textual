@@ -91,10 +91,11 @@ Textual’s own styles are replaced when Textual updates: “Create Copy” make
 "evt-k5" = "Kicks:";
 "evt-k6" = "Mode changes:";
 "evt-k7" = "Topic changes:";
+"evt-k8" = "Disconnects:";
 "evt-d0" = "Show";
 "evt-d1" = "Dim";
 "evt-d2" = "Hide";
-"evt-n1" = "Hidden events are kept, so showing them again brings back the earlier ones too. Away and back appear on servers that report them.";
+"evt-n1" = "Hidden events are kept, so showing them again brings back the earlier ones too. Away and back appear on servers that report them. The server console always shows disconnects.";
 
 /* Settings window */
 "set-title" = "Settings";

@@ -415,12 +415,22 @@ _MessageBuffer._loadMessagesTotalLimit = function() /* PRIVATE */
 };
 
 /* Whether a loaded line shows: Settings hides kinds of lines by their
- data-line-type (_EventGroups._applyDisplay) */
+ data-line-type, and disconnects by data-command (_EventGroups.displayKind) */
 _MessageBuffer._renderedLineIsShown = function(renderedMessage) /* PRIVATE */
 {
-	var match = /data-line-type="([^"]*)"/.exec(renderedMessage.html || "");
+	var html = (renderedMessage.html || "");
 
-	return (match === null || _EventGroups.display[match[1]] !== "hide");
+	var lineType = /data-line-type="([^"]*)"/.exec(html);
+
+	if (lineType === null) {
+		return true;
+	}
+
+	var command = /data-command="([^"]*)"/.exec(html);
+
+	var kind = _EventGroups.displayKind(lineType[1], ((command) ? command[1] : null));
+
+	return (_EventGroups.display[kind] !== "hide");
 };
 
 _MessageBuffer.resizeBuffer = function(numberToRemove, fromTop) /* PRIVATE */

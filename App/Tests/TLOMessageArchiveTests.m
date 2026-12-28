@@ -914,8 +914,10 @@ NS_ASSUME_NONNULL_BEGIN
 	XCTAssertEqualObjects([messages(0, 10, 0, scrollbackLineId, &anchorIndex) valueForKey:@"body"], expected);
 	XCTAssertEqual(anchorIndex, NSNotFound);
 
-	/* Without its line in the archive: by time, so the burst isn't split */
-	expected = @[@"a"];
+	/* Without its line in the archive (a join or the like): by time, with the
+	 messages of that time, which came before it unless the scrollback has
+	 them (the chat leaves those out by line id) */
+	expected = @[@"a", @"b", @"c", @"d"];
 
 	XCTAssertEqualObjects([messages(0, 10, 0, @"unknown", &anchorIndex) valueForKey:@"body"], expected);
 

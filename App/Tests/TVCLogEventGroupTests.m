@@ -88,6 +88,7 @@ NS_ASSUME_NONNULL_BEGIN
 							"  if (newNickname) { e.setAttribute('data-event-new-nickname', newNickname); }"
 							"  return buffer.appendChild(e);"
 							"}"
+							"function debug(number, command) { var e = line(number, 'debug'); e.setAttribute('data-command', command); return e; }"
 							"function other(className) { var e = new El('div'); e.className = className; return buffer.appendChild(e); }"
 							"function shape() {"
 							"  return buffer.children.map(function(e) {"
@@ -160,6 +161,26 @@ NS_ASSUME_NONNULL_BEGIN
 
 	XCTAssertEqualObjects([context evaluateScript:@"summaryAbove(1).getAttribute('data-dimmed')"].toString, @"false");
 	XCTAssertEqualObjects([context evaluateScript:@"summaryAbove(7).getAttribute('data-dimmed')"].toString, @"true");
+
+	XCTAssertNil(context.exception);
+}
+
+/* Disconnects are debug lines of their own command: hidden, they are passed
+ over like any hidden kind, while other debug lines still end a run */
+- (void)testHiddenDisconnectsArePassedOver
+{
+	JSContext *context = [self eventGroupsContext];
+
+	[context evaluateScript:@"_EventGroups.configure(true, _EventGroups.strings, { disconnect: 'hide' });"];
+
+	XCTAssertEqualObjects([self shapeInContext:context afterScript:
+						   @"line(1, 'join', 'alice'); debug(2, 'disconnect'); line(3, 'join', 'bob'); other('message');"
+							"line(4, 'join', 'carol'); debug(5, '-100'); line(6, 'join', 'dave');"
+							"_EventGroups.regroupAll();"],
+						  @"[alice and bob joined] 1- 2 3- message 4 5 6");
+
+	XCTAssertTrue([context evaluateScript:@"_EventGroups.isHiddenLine(document.getElementByLineNumber(2))"].toBool);
+	XCTAssertFalse([context evaluateScript:@"_EventGroups.isHiddenLine(document.getElementByLineNumber(5))"].toBool);
 
 	XCTAssertNil(context.exception);
 }

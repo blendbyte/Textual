@@ -53,7 +53,8 @@ let SettingsEventKeys = [
 	"Event Display -> Away Changes",
 	"Event Display -> Kicks",
 	"Event Display -> Mode Changes",
-	"Event Display -> Topic Changes"
+	"Event Display -> Topic Changes",
+	"Event Display -> Disconnects"
 ]
 
 private let collapseEventsKey = "Event Display -> Collapse"

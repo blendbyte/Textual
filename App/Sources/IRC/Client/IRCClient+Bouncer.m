@@ -55,9 +55,6 @@ NS_ASSUME_NONNULL_BEGIN
  ZNC has no such interface: its networks come from ListNetworks to *status,
  a table read by its layout (IRCZNCNetworkListReader) and kept out of view. */
 
-/* How long the answer to an automatic ListNetworks is waited for */
-static NSTimeInterval const IRCClientZNCNetworkListTimeout = 30.0;
-
 - (BOOL)isLinkedToSojuAccount
 {
 	return (self.bouncerAccount.kind == IRCBouncerKindSoju);
@@ -145,8 +142,13 @@ static NSTimeInterval const IRCClientZNCNetworkListTimeout = 30.0;
 		return;
 	}
 
+	/* Asked already: that answer completes this request too. A second one
+	 would be shown, as reading ends with the first. */
+	if (self.zncNetworkListReader) {
+		return;
+	}
+
 	self.zncNetworkListReader = [IRCZNCNetworkListReader new];
-	self.zncNetworkListRequestDate = [NSDate date];
 
 	[self sendCommand:@"ListNetworks" toZNCModuleNamed:@"status"];
 }
@@ -165,10 +167,17 @@ static NSTimeInterval const IRCClientZNCNetworkListTimeout = 30.0;
 		return;
 	}
 
+	for (IRCClient *client in [worldController() clientsOfBouncerAccount:account]) {
+		if (client.zncNetworkListReader) {
+			return;
+		}
+	}
+
 	[self requestBouncerNetworksThen:nil];
 }
 
-/* A line of the answer to our ListNetworks: read, not shown */
+/* A line of the answer to our ListNetworks: read, not shown, however late it
+ comes (ZNC sends the playback asked for before it first) */
 - (BOOL)receiveZNCNetworkListLine:(IRCMessage *)m
 {
 	NSParameterAssert(m != nil);
@@ -180,12 +189,6 @@ static NSTimeInterval const IRCClientZNCNetworkListTimeout = 30.0;
 	}
 
 	if ([m.command isEqualToString:@"PRIVMSG"] == NO || m.paramsCount < 2 || [self nickname:m.senderNickname isZNCUser:@"status"] == NO) {
-		return NO;
-	}
-
-	if ([self.zncNetworkListRequestDate timeIntervalSinceNow] < (-IRCClientZNCNetworkListTimeout)) {
-		self.zncNetworkListReader = nil;
-
 		return NO;
 	}
 
@@ -221,7 +224,6 @@ static NSTimeInterval const IRCClientZNCNetworkListTimeout = 30.0;
 	self.bouncerNetworksBatchList = nil;
 
 	self.zncNetworkListReader = nil;
-	self.zncNetworkListRequestDate = nil;
 
 	self.bouncerNetworksRequestCompletion = nil;
 
