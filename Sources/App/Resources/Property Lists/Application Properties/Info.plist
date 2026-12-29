@@ -17,9 +17,9 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleVersion</key>
-	<string>7.2.11</string>
+	<string>7.2.12</string>
 	<key>CFBundleShortVersionString</key>
-	<string>7.2.11</string>
+	<string>7.2.12</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>© 2010–2026 Codeux Software, LLC and Blendbyte GmbH</string>
 	<key>CFBundleExecutable</key>
@@ -110,7 +110,7 @@
 	<key>SUEnableSystemProfiling</key>
 	<false/>
 	<key>SUFeedURL</key>
-	<string>https://updates.textualapp.com/sparkle/feeds/v7/feed-one-merged.xml</string>
+	<string>https://updates.textualapp.com/sparkle/feeds/v7/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>D+fZqZ1ckHt1gzTjSgvF7l2MZJZEmVP8J0Hq2aTgDz4=</string>
 	<key>SUScheduledCheckInterval</key>
