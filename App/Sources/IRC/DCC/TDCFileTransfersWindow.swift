@@ -609,6 +609,7 @@ struct FileTransferRowButtons: View
 					}
 					.buttonStyle(.borderedProminent)
 					.controlSize(.small)
+					.accessibilityLabel(spokenLabel("ftw-accept"))
 
 					iconButton("ftw-decline", "xmark.circle.fill") {
 						model.remove([row])
@@ -643,6 +644,13 @@ struct FileTransferRowButtons: View
 		}
 		.buttonStyle(.borderless)
 		.help(FileTransfersText(key))
+		.accessibilityLabel(spokenLabel(key))
+	}
+
+	/* With the file: every row has the same buttons */
+	private func spokenLabel(_ key: String) -> String
+	{
+		"\(FileTransfersText(key)), \(row.filename)"
 	}
 }
 

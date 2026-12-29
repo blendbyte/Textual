@@ -35,7 +35,9 @@
  *
  *********************************************************************** */
 
+#import "IRCClient.h"
 #import "IRCTreeItem.h"
+#import "TLOLocalization.h"
 #import "TVCChannelSelectionViewControllerPrivate.h"
 #import "TVCChannelSelectionOutlineViewCellPrivate.h"
 
@@ -60,6 +62,12 @@ NS_ASSUME_NONNULL_BEGIN
 	self.textField.stringValue = cellItem.name;
 
 	self.selectedCheckbox.allowsMixedState = isGroupItem;
+
+	/* The checkbox has no title, the name is next to it. A channel is named
+	 with its server: another server can have one of the same name. */
+	self.selectedCheckbox.accessibilityLabel = ((cellItem.isClient) ?
+		TXTLS(@"Accessibility[chs-c1]", cellItem.name) :
+		TXTLS(@"Accessibility[chs-c2]", cellItem.name, cellItem.associatedClient.name));
 }
 
 - (void)selectionCheckboxClicked:(nullable id)sender

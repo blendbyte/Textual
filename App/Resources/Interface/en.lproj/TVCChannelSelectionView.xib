@@ -48,7 +48,6 @@
                                                     <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                                                     <font key="font" metaFont="system"/>
                                                 </buttonCell>
-                                                <accessibility description="Limit filter to item"/>
                                                 <connections>
                                                     <action selector="selectionCheckboxClicked:" target="tz7-a8-xMR" id="Nrh-FE-32E"/>
                                                 </connections>
@@ -84,7 +83,6 @@
                                                     <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                                                     <font key="font" metaFont="system"/>
                                                 </buttonCell>
-                                                <accessibility description="Limit filter to item"/>
                                                 <connections>
                                                     <action selector="selectionCheckboxClicked:" target="qui-zI-7Lr" id="fnq-22-AGL"/>
                                                 </connections>

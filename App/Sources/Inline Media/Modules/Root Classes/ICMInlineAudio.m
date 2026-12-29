@@ -119,7 +119,7 @@ NS_ASSUME_NONNULL_BEGIN
 	templateAttributes[@"fileName"] = fileName;
 	templateAttributes[@"host"] = url.host;
 	templateAttributes[@"uniqueIdentifier"] = payload.uniqueIdentifier;
-	templateAttributes[@"hideLabel"] = TXTLS(@"TVCMainWindow[icm-h1]");
+	templateAttributes[@"hideLabel"] = [self hideLabelWithTitle:fileName];
 
 	NSError *templateRenderError = nil;
 

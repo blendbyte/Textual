@@ -408,7 +408,7 @@ struct SetupLookStep: View
 
 			SetupGroup {
 				SetupControlRow(divider: false, title: SetupText("sa-l-ap-t"), text: SetupText("sa-l-ap-d")) {
-					Picker("", selection: store.integer("Appearance")) {
+					Picker(SetupText("sa-l-ap-t"), selection: store.integer("Appearance")) {
 						ForEach([0, 1, 2], id: \.self) { value in
 							Text(SettingsText("set-app-a\(value)")).tag(value)
 						}
@@ -419,7 +419,7 @@ struct SetupLookStep: View
 				}
 
 				SetupControlRow(title: SetupText("sa-l-size-t"), text: SetupText("sa-l-size-d")) {
-					Picker("", selection: store.double(SetupLookModel.fontSizeKey)) {
+					Picker(SetupText("sa-l-size-t"), selection: store.double(SetupLookModel.fontSizeKey)) {
 						let current = store.double(SetupLookModel.fontSizeKey).wrappedValue
 
 						if (setupTextSizes.contains { $0.size == current } == false) {
@@ -436,7 +436,7 @@ struct SetupLookStep: View
 
 				if (model.styleFollowsSpacing) {
 					SetupControlRow(title: SetupText("sa-l-sp-t"), text: SetupText("sa-l-sp-d")) {
-						Picker("", selection: store.integer(SetupLookModel.spacingKey)) {
+						Picker(SetupText("sa-l-sp-t"), selection: store.integer(SetupLookModel.spacingKey)) {
 							Text(SetupText("sa-l-sp0")).tag(0)
 							Text(SetupText("sa-l-sp1")).tag(1)
 							Text(SetupText("sa-l-sp2")).tag(2)
@@ -917,7 +917,7 @@ struct SetupChatStep: View
 								 title: SetupText("sa-c-ev-t"),
 								 help: SetupText("sa-c-ev-d"),
 								 was: (model.comesFromTextual7 ? model.importedEvents : nil),
-								 control: AnyView(Picker("", selection: events) {
+								 control: AnyView(Picker(SetupText("sa-c-ev-t"), selection: events) {
 									Text(SetupText("sa-c-ev0")).tag(0)
 									Text(SetupText("sa-c-ev1")).tag(1)
 									Text(SetupText("sa-c-ev2")).tag(2)
@@ -936,7 +936,7 @@ struct SetupChatStep: View
 								 help: SetupText("sa-c-sug-d"),
 								 isNew: (model.again == false),
 								 was: (model.comesFromTextual7 ? model.importedSuggestions : nil),
-								 control: AnyView(Toggle("", isOn: suggestions).toggleStyle(.switch).labelsHidden().controlSize(.small)),
+								 control: AnyView(Toggle(SetupText("sa-c-sug-t"), isOn: suggestions).toggleStyle(.switch).labelsHidden().controlSize(.small)),
 								 sample: AnyView(SetupSuggestionsSample(on: on)),
 								 explanation: [SetupText("sa-c-sug-x1")])
 	}
@@ -951,7 +951,7 @@ struct SetupChatStep: View
 								 help: SetupText("sa-c-md-d"),
 								 isNew: (model.again == false),
 								 was: (model.comesFromTextual7 ? model.importedMarkdown : nil),
-								 control: AnyView(Toggle("", isOn: binding).toggleStyle(.switch).labelsHidden().controlSize(.small)),
+								 control: AnyView(Toggle(SetupText("sa-c-md-t"), isOn: binding).toggleStyle(.switch).labelsHidden().controlSize(.small)),
 								 sample: AnyView(SetupMarkdownSample(on: on)),
 								 explanation: [SetupText("sa-c-md-x1"), SetupText("sa-c-md-x2")])
 	}
@@ -966,7 +966,7 @@ struct SetupChatStep: View
 								 help: SetupText("sa-c-srt-d"),
 								 isNew: true,
 								 was: SetupText("sa-c-srt-was"),
-								 control: AnyView(Toggle("", isOn: binding).toggleStyle(.switch).labelsHidden().controlSize(.small)),
+								 control: AnyView(Toggle(SetupText("sa-c-srt-t"), isOn: binding).toggleStyle(.switch).labelsHidden().controlSize(.small)),
 								 sample: AnyView(SetupSortedSample(on: on)),
 								 explanation: [SetupText("sa-c-srt-x1"), SetupText("sa-c-srt-x2")])
 	}
@@ -980,7 +980,7 @@ struct SetupChatStep: View
 								 title: SetupText("sa-c-inp-t"),
 								 help: SetupText("sa-c-inp-d"),
 								 was: (model.comesFromTextual7 ? model.importedPlacement : nil),
-								 control: AnyView(Picker("", selection: binding) {
+								 control: AnyView(Picker(SetupText("sa-c-inp-t"), selection: binding) {
 									Text(SetupText("sa-c-inp0")).tag(0)
 									Text(SetupText("sa-c-inp1")).tag(1)
 								 }
@@ -998,7 +998,7 @@ struct SetupChatStep: View
 								 title: SetupText("sa-c-arr-t"),
 								 help: SetupText("sa-c-arr-d"),
 								 was: (model.comesFromTextual7 ? model.importedArrangement : nil),
-								 control: AnyView(Picker("", selection: binding) {
+								 control: AnyView(Picker(SetupText("sa-c-arr-t"), selection: binding) {
 									Text(SetupText("sa-c-arr0")).tag(0)
 									Text(SetupText("sa-c-arr1")).tag(1)
 								 }
@@ -1065,7 +1065,7 @@ struct SetupPrivacyStep: View
 								 title: SetupText("sa-p-prev-t"),
 								 help: SetupText("sa-p-prev-d"),
 								 was: (model.comesFromTextual7 ? model.importedPreviews : nil),
-								 control: AnyView(Toggle("", isOn: binding).toggleStyle(.switch).labelsHidden().controlSize(.small)),
+								 control: AnyView(Toggle(SetupText("sa-p-prev-t"), isOn: binding).toggleStyle(.switch).labelsHidden().controlSize(.small)),
 								 sample: AnyView(SetupPreviewSample(on: on)),
 								 explanation: [SetupText("sa-p-prev-x1"), SetupText("sa-p-prev-x2")])
 	}
@@ -1078,7 +1078,7 @@ struct SetupPrivacyStep: View
 		return SetupExplainedRow(id: "cards",
 								 title: SetupText("sa-p-card-t"),
 								 help: SetupText("sa-p-card-d"),
-								 control: AnyView(Toggle("", isOn: binding).toggleStyle(.switch).labelsHidden().controlSize(.small)),
+								 control: AnyView(Toggle(SetupText("sa-p-card-t"), isOn: binding).toggleStyle(.switch).labelsHidden().controlSize(.small)),
 								 sample: AnyView(SetupCardSample(on: on)),
 								 explanation: [SetupText("sa-p-card-x1")])
 	}
@@ -1094,7 +1094,7 @@ struct SetupPrivacyStep: View
 								 help: SetupText("sa-p-typ-d"),
 								 isNew: (model.again == false),
 								 was: (model.comesFromTextual7 ? SetupText("sa-p-typ-was") : nil),
-								 control: AnyView(Toggle("", isOn: binding).toggleStyle(.switch).labelsHidden().controlSize(.small)),
+								 control: AnyView(Toggle(SetupText("sa-p-typ-t"), isOn: binding).toggleStyle(.switch).labelsHidden().controlSize(.small)),
 								 sample: AnyView(SetupTypingSample(on: on)),
 								 explanation: [SetupText("sa-p-typ-x1")])
 	}
@@ -1107,7 +1107,7 @@ struct SetupPrivacyStep: View
 								 title: SetupText("sa-p-arc-t"),
 								 help: SetupText("sa-p-arc-d"),
 								 isNew: (model.again == false),
-								 control: AnyView(Picker("", selection: binding) {
+								 control: AnyView(Picker(SetupText("sa-p-arc-t"), selection: binding) {
 									ForEach(Self.keepPeriods, id: \.self) { period in
 										Text(TDCSettingsBridge.title(forMessageArchiveKeepPeriod: period)).tag(period)
 									}
@@ -1161,7 +1161,7 @@ struct SetupPrivacyStep: View
 		return SetupExplainedRow(id: "updates",
 								 title: SetupText("sa-p-upd-t"),
 								 help: SetupText("sa-p-upd-d"),
-								 control: AnyView(Picker("", selection: binding) {
+								 control: AnyView(Picker(SetupText("sa-p-upd-t"), selection: binding) {
 									Text(SettingsText("set-gen-u0")).tag(0)
 									Text(SettingsText("set-gen-u1")).tag(1)
 									Text(SettingsText("set-gen-u2")).tag(2)

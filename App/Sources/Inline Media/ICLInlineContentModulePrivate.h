@@ -43,6 +43,10 @@ NS_ASSUME_NONNULL_BEGIN
 - (instancetype)initWithPayload:(ICLPayloadMutable *)payload NS_DESIGNATED_INITIALIZER;
 
 - (instancetype)initWithDeferredModule:(ICLInlineContentModule *)module;
+
+/* What VoiceOver calls the button that hides the preview: with the title,
+ or without one the name of the file or site linked to */
+- (NSString *)hideLabelWithTitle:(nullable NSString *)title;
 @end
 
 @interface ICLInlineContentModule (CompletionPrivate)

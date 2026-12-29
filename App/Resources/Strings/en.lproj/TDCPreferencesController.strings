@@ -252,9 +252,11 @@ Textual’s own styles are replaced when Textual updates: “Create Copy” make
 "set-cmd-an" = "Name";
 "set-cmd-anp" = "name";
 "set-cmd-ac" = "Runs";
+"set-cmd-acn" = "What %@ runs";
 "set-cmd-acp" = "/msg $channel Hello!";
 "set-cmd-ai" = "This name can’t be used: it has spaces or symbols, or one of Textual’s commands has it. It isn’t saved.";
 "set-cmd-ar" = "Remove Alias";
+"set-cmd-arn" = "Remove Alias %@";
 "set-cmd-aa" = "Add Alias";
 "set-cmd-ah" = "Type /name to run what is written next to it, on any server. $1 to $9 are the words typed after the name, $2- is everything from the second word on, $2-4 the second to fourth, $* all of them and $~ the last; $nick is your nickname, $channel the current channel, $server the server and $network the network. Separate several commands with ; (\\; for a semicolon).";
 "set-cmd-h2" = "Commands";
@@ -307,6 +309,8 @@ Textual’s own styles are replaced when Textual updates: “Create Copy” make
 "set-fil-i2" = "Enter it myself";
 "set-fil-im" = "Address";
 "set-fil-o" = "Ports";
+"set-fil-o1" = "First port";
+"set-fil-o2" = "Last port";
 "set-fil-v" = "Passive transfers";
 "set-fil-vh" = "The other side waits for the connection instead, for when your router blocks incoming ones.";
 
@@ -551,6 +555,7 @@ Textual’s own styles are replaced when Textual updates: “Create Copy” make
 "set-hil-a" = "Add";
 "set-hil-e" = "Edit…";
 "set-hil-r" = "Remove";
+"set-hil-rn" = "Remove %@";
 "set-hil-m" = "Match";
 "set-hil-m0" = "Parts of words";
 "set-hil-m1" = "Whole words";
@@ -608,6 +613,7 @@ Textual’s own styles are replaced when Textual updates: “Create Copy” make
 "set-pre-ra" = "Site";
 "set-pre-rb" = "Add";
 "set-pre-rr" = "Remove";
+"set-pre-rrn" = "Remove %@";
 "set-pre-ri" = "That isn’t a site’s name, or it’s in the list already.";
 "set-pre-n" = "To stop previews of one person’s links, choose “Don’t Preview Links from …” in their nickname menu.";
 "set-pre-x1" = "Textual 8 is out:";

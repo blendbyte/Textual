@@ -209,7 +209,9 @@
 "sa-sl-title-a" = "Add another network";
 "sa-sl-lead-a" = "Every network IRC Atlas lists. Your imported servers are safe.";
 "sa-sl-search" = "Search, or paste an address or irc:// link";
+"sa-sl-tag" = "Topic";
 "sa-sl-anytag" = "Any topic";
+"sa-sl-sort" = "Order";
 "sa-sl-largest" = "Largest first";
 "sa-sl-az" = "A to Z";
 "sa-sl-nothing" = "Nothing by that name. Paste a server address to use it directly.";
@@ -260,7 +262,9 @@
 "sa-sy-acct-t" = "I have an account on %@";
 "sa-sy-acct-d" = "Only if you’ve registered your name there.";
 "sa-sy-acct-n" = "Account";
+"sa-sy-acct-nn" = "Account on %@";
 "sa-sy-acct-p" = "Password";
+"sa-sy-acct-pn" = "Password for %@";
 "sa-sy-need-t" = "Do I need an account?";
 "sa-sy-need-d1" = "No. You can chat right away. Nicknames aren’t reserved until someone registers them, so yours may be taken, and Textual will try another.";
 "sa-sy-need-d2" = "An account keeps your name yours, and some channels ask for one to keep out spam.";

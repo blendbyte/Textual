@@ -158,17 +158,19 @@ struct HighlightKeywordTags: View
 	{
 		SettingsFlowLayout(spacing: 6) {
 			ForEach(Array(entries.enumerated()), id: \.offset) { (index, entry) in
+				/* Empty: every message from the people in its summary */
+				let word = ((entry["string"] as? String) ?? "")
+				let title = (word.isEmpty ? SettingsText("set-hil-ev") : word)
+				let summary = TDCSettingsBridge.summary(ofHighlightKeywordEntry: entry)
+
 				HStack(spacing: 4) {
 					Button {
 						edit(index)
 					} label: {
 						HStack(spacing: 4) {
-							/* Empty: every message from the people in its summary */
-							let word = ((entry["string"] as? String) ?? "")
+							Text(title)
 
-							Text(word.isEmpty ? SettingsText("set-hil-ev") : word)
-
-							if let summary = TDCSettingsBridge.summary(ofHighlightKeywordEntry: entry) {
+							if let summary = summary {
 								Text(summary)
 									.font(.caption)
 									.foregroundStyle(.secondary)
@@ -186,7 +188,8 @@ struct HighlightKeywordTags: View
 					}
 					.buttonStyle(.plain)
 					.help(SettingsText("set-hil-r"))
-					.accessibilityLabel(SettingsText("set-hil-r"))
+					/* With the summary: a word can be listed more than once */
+					.accessibilityLabel(SettingsText("set-hil-rn", [title, summary].compactMap { $0 }.joined(separator: ", ")))
 				}
 				.padding(.leading, 9)
 				.padding(.trailing, 5)

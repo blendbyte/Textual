@@ -910,13 +910,22 @@ struct ChannelPropertiesEventOptions: View
 	@ObservedObject var model: ChannelPropertiesModel
 	let event: TXNotificationType
 
+	/* VoiceOver reads it with the event: each has the same options */
+	private func label(_ key: String) -> some View
+	{
+		SettingLabel(title: SettingsText(key))
+			.accessibilityLabel("\(SettingsText(key)), \(TDCSettingsBridge.title(forNotificationEvent: Int(event.rawValue)))")
+	}
+
 	var body: some View
 	{
 		let sound = model.soundBinding(event)
 		let sounds = TDCSettingsBridge.alertSounds
 
 		Group {
-			SettingToggle(title: SettingsText("set-not-e1"), isOn: model.showsNotificationBinding(event))
+			Toggle(isOn: model.showsNotificationBinding(event)) {
+				label("set-not-e1")
+			}
 
 			Picker(selection: sound) {
 				Text(SettingsText("set-not-e2n")).tag(ChannelPropertiesModel.noSound)
@@ -931,7 +940,7 @@ struct ChannelPropertiesEventOptions: View
 
 				Text(SettingsText("snd-o1")).tag(NotificationEventPage.otherSound)
 			} label: {
-				SettingLabel(title: SettingsText("set-not-e2"))
+				label("set-not-e2")
 			}
 
 			Picker(selection: model.dockBinding(event)) {
@@ -939,12 +948,16 @@ struct ChannelPropertiesEventOptions: View
 				Text(SettingsText("set-not-e31")).tag(1)
 				Text(SettingsText("set-not-e32")).tag(2)
 			} label: {
-				SettingLabel(title: SettingsText("set-not-e3"))
+				label("set-not-e3")
 			}
 
-			SettingToggle(title: SettingsText("set-not-e4"), isOn: model.speaksBinding(event))
+			Toggle(isOn: model.speaksBinding(event)) {
+				label("set-not-e4")
+			}
 
-			SettingToggle(title: SettingsText("set-not-e5"), isOn: model.quietWhileAwayBinding(event))
+			Toggle(isOn: model.quietWhileAwayBinding(event)) {
+				label("set-not-e5")
+			}
 		}
 		.padding(.leading, 20)
 	}
