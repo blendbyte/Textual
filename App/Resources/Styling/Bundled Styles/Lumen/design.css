@@ -305,6 +305,12 @@ div.line[data-line-type="action"][data-highlight="true"] {
 	background-color: var(--mention-fill);
 }
 
+/* The left border is the mention's bar, in place of baseLayout.css's */
+div.line[data-line-type="privmsg"][data-highlight="true"]::before,
+div.line[data-line-type="action"][data-highlight="true"]::before {
+	content: none;
+}
+
 div.line[data-line-type="privmsg"] .sender {
 	font-weight: 600;
 	white-space: pre-wrap;
