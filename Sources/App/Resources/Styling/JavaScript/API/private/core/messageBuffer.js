@@ -480,9 +480,14 @@ _MessageBuffer.loadMessagesDuringScrollWithPayload = function(requestPayload) /*
 		var postflightCallback = (function(renderedMessages) {
 			requestPayload.renderedMessages = renderedMessages;
 
-			_MessageBuffer.loadMessagesDuringScrollWithPayloadPostflight(requestPayload);
+			/* Adding lines moves the scroll position. While the view still scrolls,
+			WebKit before macOS 27 can lose that move: the page and the screen end up
+			at different positions, and the view stays blank until the next scroll. */
+			_TextualScroller.performWhenScrollingStops(function() {
+				_MessageBuffer.loadMessagesDuringScrollWithPayloadPostflight(requestPayload);
 
-			_MessageBuffer.removeLoadingIndicator(line);
+				_MessageBuffer.removeLoadingIndicator(line);
+			});
 		});
 
 		console.log("Loading messages before (" + before  + ") line " + lineNumberContents);
@@ -521,6 +526,18 @@ _MessageBuffer.loadMessagesDuringScrollWithPayloadPostflight = function(requestP
 	var renderedMessagesCount = renderedMessages.length;
 
 	console.log("Request to load messages for " + line.id + " returned " + renderedMessagesCount + " results");
+
+	/* The line was trimmed while we waited: there is nothing to add the
+	messages next to. The next request starts from the line now at that end. */
+	if (MessageBuffer.bufferElement().contains(line) === false) {
+		if (before) {
+			_MessageBuffer._loadingMessagesBeforeLineDuringScroll = false;
+		} else {
+			_MessageBuffer._loadingMessagesAfterLineDuringScroll = false;
+		}
+
+		return;
+	}
 
 	if (renderedMessagesCount > 0) {
 		/* Array which will house every line number that was loaded. 

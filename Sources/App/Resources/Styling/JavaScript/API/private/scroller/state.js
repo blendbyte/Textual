@@ -113,11 +113,41 @@ _TextualScroller.scrolledUpSinceAtBottom = function() /* PRIVATE */
 	return (textMoved > _TextualScroller._userScrolledMinimum && positionLowered >= (textMoved - 1));
 };
 
+/* When the view last scrolled or was asked to: at the top, momentum
+sends wheel events but the position no longer changes. */
+_TextualScroller._lastScrollTime = 0; /* PRIVATE */
+
+/* How long without either before scrolling counts as stopped (milliseconds).
+The bounce at the top takes up to 120 for its last pixel. */
+_TextualScroller._scrollingStoppedDelay = 200; /* PRIVATE */
+
+_TextualScroller.noteScrolling = function() /* PRIVATE */
+{
+	_TextualScroller._lastScrollTime = performance.now();
+};
+
+_TextualScroller.performWhenScrollingStops = function(callbackFunction) /* PRIVATE */
+{
+	var timeLeft = (_TextualScroller._scrollingStoppedDelay - (performance.now() - _TextualScroller._lastScrollTime));
+
+	if (timeLeft <= 0) {
+		callbackFunction();
+
+		return;
+	}
+
+	setTimeout(function() {
+		_TextualScroller.performWhenScrollingStops(callbackFunction);
+	}, timeLeft);
+};
+
 /* Height of the visible area when the last scroll event came */
 _TextualScroller._clientHeightPreviousValue = undefined; /* PRIVATE */
 
 _TextualScroller._documentScrolledCallback = function() /* PRIVATE */
 {
+	_TextualScroller.noteScrolling();
+
 	/* Fix for scrolling on macOS 27.
 	 To quote "ilikepeaches" in the #textual support channel:
 	 
@@ -466,3 +496,5 @@ _TextualScroller.bindToBestElement = function()
 
 	console.error("No element to bind to. Manually call TextualScroller.bindToElement()");
 };
+
+window.addEventListener("wheel", _TextualScroller.noteScrolling, {"passive" : true});
