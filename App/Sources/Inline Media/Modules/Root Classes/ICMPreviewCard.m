@@ -38,6 +38,7 @@
 #import "TLOLocalization.h"
 #import "TPCPreferencesLocalPrivate.h"
 #import "ICLInlineContentLoaderPrivate.h"
+#import "ICLInlineContentModulePrivate.h"
 #import "ICLHelpers.h"
 #import "ICLMediaSchemeHandlerPrivate.h"
 #import "ICMPreviewCard.h"
@@ -70,7 +71,7 @@ NS_ASSUME_NONNULL_BEGIN
 	NSMutableDictionary<NSString *, id> *templateAttributes = [NSMutableDictionary dictionary];
 
 	templateAttributes[@"uniqueIdentifier"] = payload.uniqueIdentifier;
-	templateAttributes[@"hideLabel"] = TXTLS(@"TVCMainWindow[icm-h1]");
+	templateAttributes[@"hideLabel"] = [self hideLabelWithTitle:(card.title ?: card.authorName)];
 	templateAttributes[@"classAttribute"] = payload.classAttribute;
 	templateAttributes[@"targetURL"] = targetURL.absoluteString;
 

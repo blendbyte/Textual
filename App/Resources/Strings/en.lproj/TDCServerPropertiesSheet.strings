@@ -160,6 +160,7 @@ Certificates must meet the following criteria:
 "spp-fb-addrh" = "A server or a WebSocket address (wss://…).";
 "spp-fb-main" = "Make Main Server";
 "spp-fb-remove" = "Remove";
+"spp-fb-removen" = "Remove %@";
 "spp-more" = "More";
 "spp-you-nick" = "Nickname";
 "spp-you-nickh" = "What others see you as.";
@@ -202,6 +203,7 @@ Certificates must meet the following criteria:
 "spp-move-up" = "Move Up";
 "spp-move-down" = "Move Down";
 "spp-chn-join" = "Join when you connect";
+"spp-chn-joinn" = "Join %@ when you connect";
 "spp-chn-ntf" = "Notify me";
 "spp-chn-ntf0" = "As in Settings";
 "spp-chn-ntf1" = "Only highlights";
@@ -211,7 +213,9 @@ Certificates must meet the following criteria:
 "spp-chn-ntfh2" = "No alerts from these channels; highlights still alert you while “Highlights notify in muted channels” is on. A channel’s own choice in Channel Properties comes first; private messages aren’t affected.";
 "spp-chn-key" = "Has a key";
 "spp-chn-edit" = "Edit Channel…";
+"spp-chn-editn" = "Edit Channel %@";
 "spp-chn-remove" = "Remove";
+"spp-chn-removen" = "Remove %@";
 "spp-chn-add" = "Add Channel…";
 "spp-chn-note" = "Joined in this order when you connect; drag to change it. Without a check, a channel keeps its settings but isn’t joined.";
 "spp-ppl-h1" = "Ignored";
@@ -221,7 +225,11 @@ Certificates must meet the following criteria:
 "spp-ppl-n2" = "Textual tells you when they come online or go offline.";
 "spp-ppl-addt" = "Track Someone…";
 "spp-ppl-edit" = "Edit…";
+"spp-ppl-editi" = "Edit ignored %@";
+"spp-ppl-editt" = "Edit tracked %@";
 "spp-ppl-remove" = "Remove";
+"spp-ppl-removei" = "Remove ignored %@";
+"spp-ppl-removet" = "Remove tracked %@";
 "spp-ppl-i0" = "Nothing hidden";
 "spp-ppl-ia" = "Everything";
 "spp-ppl-i1" = "channel messages";

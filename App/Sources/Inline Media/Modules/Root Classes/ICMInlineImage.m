@@ -169,7 +169,7 @@ NS_ASSUME_NONNULL_BEGIN
 	}
 
 	templateAttributes[@"altText"] = altText;
-	templateAttributes[@"hideLabel"] = TXTLS(@"TVCMainWindow[icm-h1]");
+	templateAttributes[@"hideLabel"] = [self hideLabelWithTitle:(self.hoverText.trim ?: self.caption.trim)];
 
 	[templateAttributes addEntriesFromDictionary:
 	@{

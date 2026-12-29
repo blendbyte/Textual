@@ -387,7 +387,8 @@ struct CommandsSettings: View
 							.frame(width: 110)
 							.onChange(of: alias.name) { _, _ in saveAliases() }
 
-						TextField(SettingsText("set-cmd-ac"), text: $alias.commands, prompt: Text(SettingsText("set-cmd-acp")))
+						TextField(alias.name.isEmpty ? SettingsText("set-cmd-ac") : SettingsText("set-cmd-acn", alias.name),
+								  text: $alias.commands, prompt: Text(SettingsText("set-cmd-acp")))
 							.labelsHidden()
 							.onChange(of: alias.commands) { _, _ in saveAliases() }
 
@@ -407,7 +408,7 @@ struct CommandsSettings: View
 						}
 						.buttonStyle(.plain)
 						.help(SettingsText("set-cmd-ar"))
-						.accessibilityLabel(SettingsText("set-cmd-ar"))
+						.accessibilityLabel(alias.name.isEmpty ? SettingsText("set-cmd-ar") : SettingsText("set-cmd-arn", alias.name))
 					}
 				}
 
@@ -555,14 +556,14 @@ struct FilesSettings: View
 
 				LabeledContent(SettingsText("set-fil-o")) {
 					HStack(spacing: 6) {
-						TextField("", value: store.value(get: { TDCSettingsBridge.fileTransferPortRangeStart }, set: { TDCSettingsBridge.fileTransferPortRangeStart = $0 }), format: .number.grouping(.never))
+						TextField(SettingsText("set-fil-o1"), value: store.value(get: { TDCSettingsBridge.fileTransferPortRangeStart }, set: { TDCSettingsBridge.fileTransferPortRangeStart = $0 }), format: .number.grouping(.never))
 							.labelsHidden()
 							.textFieldStyle(.roundedBorder)
 							.frame(width: 64)
 
 						Text(verbatim: "–")
 
-						TextField("", value: store.value(get: { TDCSettingsBridge.fileTransferPortRangeEnd }, set: { TDCSettingsBridge.fileTransferPortRangeEnd = $0 }), format: .number.grouping(.never))
+						TextField(SettingsText("set-fil-o2"), value: store.value(get: { TDCSettingsBridge.fileTransferPortRangeEnd }, set: { TDCSettingsBridge.fileTransferPortRangeEnd = $0 }), format: .number.grouping(.never))
 							.labelsHidden()
 							.textFieldStyle(.roundedBorder)
 							.frame(width: 64)

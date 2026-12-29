@@ -46,6 +46,7 @@ struct ServerPropertiesRowButton: View
 {
 	let symbol: String
 	let help: String
+	let label: String // for VoiceOver: names the row, every row has the same buttons
 	let action: () -> Void
 
 	var body: some View
@@ -56,7 +57,7 @@ struct ServerPropertiesRowButton: View
 		}
 		.buttonStyle(.plain)
 		.help(help)
-		.accessibilityLabel(help)
+		.accessibilityLabel(label)
 	}
 }
 
@@ -261,7 +262,7 @@ struct ChannelsPage: View
 			Section {
 				ForEach(channels, id: \.uniqueIdentifier) { (channel) in
 					HStack(spacing: 8) {
-						Toggle(ServerPropertiesText("spp-chn-join"), isOn: pane.joinsBinding(channel))
+						Toggle(ServerPropertiesText("spp-chn-joinn", channel.channelName), isOn: pane.joinsBinding(channel))
 							.toggleStyle(.checkbox)
 							.labelsHidden()
 							.help(ServerPropertiesText("spp-chn-join"))
@@ -278,11 +279,13 @@ struct ChannelsPage: View
 
 						Spacer()
 
-						ServerPropertiesRowButton(symbol: "info.circle", help: ServerPropertiesText("spp-chn-edit")) {
+						ServerPropertiesRowButton(symbol: "info.circle", help: ServerPropertiesText("spp-chn-edit"),
+												  label: ServerPropertiesText("spp-chn-editn", channel.channelName)) {
 							pane.edit(channel)
 						}
 
-						ServerPropertiesRowButton(symbol: "minus.circle.fill", help: ServerPropertiesText("spp-chn-remove")) {
+						ServerPropertiesRowButton(symbol: "minus.circle.fill", help: ServerPropertiesText("spp-chn-remove"),
+												  label: ServerPropertiesText("spp-chn-removen", channel.channelName)) {
 							pane.remove(channel)
 						}
 					}
@@ -466,8 +469,10 @@ struct PeoplePage: View
 {
 	@ObservedObject var pane: ServerPropertiesPeoplePane
 
+	/* editLabel, removeLabel: for VoiceOver, with the entry's name; someone can be both ignored and tracked */
 	@ViewBuilder
-	private func rows(_ entries: [IRCAddressBookEntry], symbol: String, summary: @escaping (IRCAddressBookEntry) -> String?) -> some View
+	private func rows(_ entries: [IRCAddressBookEntry], symbol: String, editLabel: String, removeLabel: String,
+					  summary: @escaping (IRCAddressBookEntry) -> String?) -> some View
 	{
 		ForEach(entries, id: \.uniqueIdentifier) { (entry) in
 			HStack(spacing: 8) {
@@ -479,11 +484,13 @@ struct PeoplePage: View
 
 				Spacer()
 
-				ServerPropertiesRowButton(symbol: "info.circle", help: ServerPropertiesText("spp-ppl-edit")) {
+				ServerPropertiesRowButton(symbol: "info.circle", help: ServerPropertiesText("spp-ppl-edit"),
+										  label: ServerPropertiesText(editLabel, entry.hostmask)) {
 					pane.edit(entry)
 				}
 
-				ServerPropertiesRowButton(symbol: "minus.circle.fill", help: ServerPropertiesText("spp-ppl-remove")) {
+				ServerPropertiesRowButton(symbol: "minus.circle.fill", help: ServerPropertiesText("spp-ppl-remove"),
+										  label: ServerPropertiesText(removeLabel, entry.hostmask)) {
 					pane.remove(entry)
 				}
 			}
@@ -511,7 +518,7 @@ struct PeoplePage: View
 			}
 
 			Section {
-				rows(pane.entries(ofType: .ignore), symbol: "eye.slash") { (entry) in
+				rows(pane.entries(ofType: .ignore), symbol: "eye.slash", editLabel: "spp-ppl-editi", removeLabel: "spp-ppl-removei") { (entry) in
 					pane.summary(of: entry)
 				}
 
@@ -528,7 +535,7 @@ struct PeoplePage: View
 			}
 
 			Section {
-				rows(pane.entries(ofType: .userTracking), symbol: "bell") { (_) in
+				rows(pane.entries(ofType: .userTracking), symbol: "bell", editLabel: "spp-ppl-editt", removeLabel: "spp-ppl-removet") { (_) in
 					nil
 				}
 

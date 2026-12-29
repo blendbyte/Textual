@@ -73,3 +73,7 @@
 "wbj-gr" = "Alert dialog %@";
 "l0k-c1" = "Secure Connection, Show Certificate";
 "e7r-i1" = "Error";
+
+/* A checkbox in the list of servers and channels a chat filter is limited to */
+"chs-c1" = "Limit to %@";
+"chs-c2" = "Limit to %1$@ on %2$@";

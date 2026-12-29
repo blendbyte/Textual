@@ -237,7 +237,7 @@
 /* A picture preview, for VoiceOver (%@ is the site's name) */
 "icm-a1" = "Image from %@";
 
-/* The button that hides a preview */
-"icm-h1" = "Hide Preview";
+/* The button that hides a preview, for VoiceOver (%@ is its title, file or site) */
+"icm-h1" = "Hide Preview: %@";
 
 "vwr-f1" = "The chat view stopped working twice while showing this view’s saved lines, so they aren’t shown now. They are still saved.";

@@ -806,12 +806,19 @@ _MessageActions._decorateFailed = function(line) /* PRIVATE */
 		actions.unshift(["resend", (strings.resend || "Resend")]);
 	}
 
+	var excerpt = _MessageActions._excerptOfLine(line);
+
 	actions.forEach(function(action) {
 		var button = document.createElement("button");
 
 		button.type = "button";
 
 		button.textContent = action[1];
+
+		/* For VoiceOver, with the message: several can have failed */
+		if (excerpt) {
+			button.setAttribute("aria-label", action[1] + ": " + excerpt);
+		}
 
 		button.addEventListener("click", function(event) {
 			event.stopPropagation();

@@ -35,6 +35,7 @@
  *
  *********************************************************************** */
 
+#import "TLOLocalization.h"
 #import "ICLPayloadPrivate.h"
 #import "ICLInlineContentLoaderPrivate.h"
 #import "ICLInlineContentModulePrivate.h"
@@ -129,6 +130,23 @@ NS_ASSUME_NONNULL_BEGIN
 	}
 
 	return template;
+}
+
+- (NSString *)hideLabelWithTitle:(nullable NSString *)title
+{
+	NSURL *url = self.payload.url;
+
+	NSString *name = title.trim;
+
+	if (name.length == 0) {
+		name = url.lastPathComponent;
+	}
+
+	if (name.length == 0 || [name isEqualToString:@"/"]) {
+		name = url.host;
+	}
+
+	return TXTLS(@"TVCMainWindow[icm-h1]", (name ?: @""));
 }
 
 + (nullable NSArray<NSString *> *)domains

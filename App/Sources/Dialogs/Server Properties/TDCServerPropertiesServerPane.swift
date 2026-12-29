@@ -1299,7 +1299,8 @@ struct FallbackServerRow: View
 			.buttonStyle(.plain)
 			.accessibilityHint(ServerPropertiesText("spp-fb-edit"))
 
-			ServerPropertiesRowButton(symbol: "minus.circle.fill", help: ServerPropertiesText("spp-fb-remove")) {
+			ServerPropertiesRowButton(symbol: "minus.circle.fill", help: ServerPropertiesText("spp-fb-remove"),
+									  label: ServerPropertiesText("spp-fb-removen", server.summary)) {
 				pane.removeFallbackServer(server.id)
 			}
 		}

@@ -237,7 +237,7 @@ BOOL TVCServerListItemIsDecoration(id _Nullable item)
 		description = TXTLS(@"BasicLanguage[bnc-h2]", description);
 	}
 
-	self.chevronButton.accessibilityLabel = TXTLS((folded) ? @"BasicLanguage[bnc-h3]" : @"BasicLanguage[bnc-h4]");
+	self.chevronButton.accessibilityLabel = TXTLS(((folded) ? @"BasicLanguage[bnc-h3]" : @"BasicLanguage[bnc-h4]"), title);
 
 	self.accessibilityLabel = description;
 	self.accessibilityRole = NSAccessibilityGroupRole;

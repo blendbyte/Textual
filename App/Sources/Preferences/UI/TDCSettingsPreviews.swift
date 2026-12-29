@@ -164,7 +164,7 @@ struct PreviewsSettings: View
 						}
 						.buttonStyle(.borderless)
 						.help(SettingsText("set-pre-rr"))
-						.accessibilityLabel(SettingsText("set-pre-rr"))
+						.accessibilityLabel(SettingsText("set-pre-rrn", site))
 					}
 				}
 

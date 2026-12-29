@@ -1239,7 +1239,7 @@ struct SetupNetworksStep: View
 					Text(verbatim: setupLanguageName(code)).tag(code)
 				}
 			} label: {
-				EmptyView()
+				Text(SetupText("sa-si-lang-t"))
 			}
 			.labelsHidden()
 			.fixedSize()
@@ -1253,7 +1253,7 @@ struct SetupNetworksStep: View
 					Text(verbatim: choice.name).tag(choice.tag)
 				}
 			} label: {
-				EmptyView()
+				Text(SetupText("sa-sl-tag"))
 			}
 			.labelsHidden()
 			.fixedSize()
@@ -1264,7 +1264,7 @@ struct SetupNetworksStep: View
 				Text(SetupText("sa-sl-largest")).tag(false)
 				Text(SetupText("sa-sl-az")).tag(true)
 			} label: {
-				EmptyView()
+				Text(SetupText("sa-sl-sort"))
 			}
 			.labelsHidden()
 			.fixedSize()
@@ -1461,7 +1461,7 @@ struct SetupYourNameStep: View
 
 		return VStack(spacing: 0) {
 			SetupControlRow(title: SetupText("sa-sy-acct-t", server.name), text: SetupText("sa-sy-acct-d")) {
-				Toggle("", isOn: account.enabled)
+				Toggle(SetupText("sa-sy-acct-t", server.name), isOn: account.enabled)
 					.toggleStyle(.switch)
 					.labelsHidden()
 			}
@@ -1470,9 +1470,11 @@ struct SetupYourNameStep: View
 				HStack(spacing: 8) {
 					TextField(SetupText("sa-sy-acct-n"), text: account.name, prompt: Text(verbatim: (model.nickname.isEmpty ? SetupText("sa-sy-acct-n") : model.nickname)))
 						.textFieldStyle(.roundedBorder)
+						.accessibilityLabel(SetupText("sa-sy-acct-nn", server.name))
 
 					SecureField(SetupText("sa-sy-acct-p"), text: account.password)
 						.textFieldStyle(.roundedBorder)
+						.accessibilityLabel(SetupText("sa-sy-acct-pn", server.name))
 				}
 				.padding(.horizontal, 10)
 				.padding(.bottom, 8)
