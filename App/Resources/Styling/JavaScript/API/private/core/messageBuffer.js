@@ -715,11 +715,13 @@ _MessageBuffer.loadMessagesDuringScrollWithPayload = function(requestPayload) /*
 		requestPayload.renderedMessages = collected;
 		requestPayload.reachedEnd = reachedEnd;
 
-		try {
-			_MessageBuffer.loadMessagesDuringScrollWithPayloadPostflight(requestPayload);
-		} finally {
-			_MessageBuffer.removeLoadingIndicator(line);
-		}
+		_TextualScroller.performWhenSafeToMoveView(function() {
+			try {
+				_MessageBuffer.loadMessagesDuringScrollWithPayloadPostflight(requestPayload);
+			} finally {
+				_MessageBuffer.removeLoadingIndicator(line);
+			}
+		});
 	});
 
 	/* Define logic that will be performed when 

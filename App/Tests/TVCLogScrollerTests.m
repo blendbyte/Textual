@@ -61,7 +61,8 @@ NS_ASSUME_NONNULL_BEGIN
 	[context evaluateScript:@"var Element = function() {}; var Node = { ELEMENT_NODE: 1 }; var Event = function(type) { this.type = type; };"
 							"var MessageBuffer = { bufferElement: function() { return null; } };"
 							"var document = { hidden: false, body: null, dispatchEvent: function() {} };"
-							"var window = { addEventListener: function() {}, removeEventListener: function() {} };"];
+							"var window = { addEventListener: function() {}, removeEventListener: function() {} };"
+							"var performance = { now: function() { return Date.now(); } };"];
 
 	[context evaluateScript:(source ?: @"")];
 
@@ -112,6 +113,7 @@ NS_ASSUME_NONNULL_BEGIN
 							"Object.defineProperty(view, 'scrollTop', { get: function() { return this._top; }, set: function(v) { this._top = Math.max(0, Math.min(v, this.scrollHeight - this.clientHeight)); } });"
 							"var document = new HTMLDocument(); document.hidden = false; document.addEventListener = function() {}; document.dispatchEvent = function() {};"
 							"var window = { addEventListener: function() {} };"
+							"var performance = { now: function() { return Date.now(); } };"
 							"var removedAbove = 0;"
 							"var MessageBuffer = { bufferElement: function() { return view; }, lastLineInBuffer: function() {"
 							"var y = (view.scrollHeight + removedAbove - 100);"
