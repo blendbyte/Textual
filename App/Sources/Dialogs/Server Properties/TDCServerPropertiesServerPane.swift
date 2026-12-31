@@ -41,13 +41,16 @@ import UniformTypeIdentifiers
 
 /* The Server and Fallback Servers pages: the connection's name and icon,
  the servers (the first on the Server page, the others on Fallback
- Servers) and when to connect. Typing a known network's name or one of its servers fills in
+ Servers) and when to connect. The first server is a network chosen from the
+ list, or one entered by hand. By hand, typing a known network's name or one of its servers fills in
  its port and security (a server is saved as typed, the same either way); typing something else gives back what was there
  before. A ws:// or wss:// address holds the port and security itself. */
 @objc(TDCServerPropertiesServerPane)
 final class ServerPropertiesServerPane: TDCServerPropertiesPane, ObservableObject, TDCServerPropertiesSecuredConnection
 {
 	@Published var name = ""
+	@Published private(set) var network: IRCNetwork? // the one chosen from the list
+	@Published private(set) var entersManually = false // the fields below, instead of the network
 	@Published private(set) var address = "" // as typed: a network's name, a server or a WebSocket address
 	@Published private(set) var port = ""
 	@Published private(set) var secure = false
@@ -124,7 +127,17 @@ final class ServerPropertiesServerPane: TDCServerPropertiesPane, ObservableObjec
 	override var hasInvalidField: Bool
 	{
 		/* A bouncer's network has no address of its own to check */
-		(nameError != nil || (bouncerAccountIdentifier == nil && (addressError != nil || portError != nil)))
+		(nameError != nil || (bouncerAccountIdentifier == nil && hasInvalidServer))
+	}
+
+	var isNewServer: Bool
+	{
+		(propertiesSheet?.client == nil)
+	}
+
+	private var hasInvalidServer: Bool
+	{
+		(entersManually ? (addressError != nil || portError != nil) : (networkError != nil))
 	}
 
 	var bouncerAccount: IRCBouncerAccount?
@@ -225,7 +238,50 @@ final class ServerPropertiesServerPane: TDCServerPropertiesPane, ObservableObjec
 
 	func chooseNetwork(_ network: IRCNetwork)
 	{
-		setAddress(network.networkName)
+		self.network = network
+
+		rebuildPrimaryServer()
+	}
+
+	/* The setup window suggests networks and channels by interest, and adds them itself */
+	func helpChoose()
+	{
+		propertiesSheet?.cancel(nil)
+
+		SetupAssistant.helpChooseServer()
+	}
+
+	/* The fields start with the chosen network's server, unless they already
+	 have it. A password typed for another server doesn't go to this one. */
+	func enterManually()
+	{
+		if let network = network, network.networkName != typedNetwork?.networkName {
+			address = network.serverAddress
+			port = String(network.serverPort)
+			secure = network.prefersSecuredConnection
+			password = ""
+
+			previousPrimaryServer = nil
+			lastAddressValue = addressValue
+		}
+
+		entersManually = true
+
+		showsAllErrors = false
+
+		rebuildPrimaryServer()
+	}
+
+	/* What was typed stays in the fields, for coming back to them */
+	func chooseFromList()
+	{
+		network = typedNetwork
+
+		entersManually = false
+
+		showsAllErrors = false
+
+		rebuildPrimaryServer()
 	}
 
 	private func setAddress(_ value: String)
@@ -262,6 +318,15 @@ final class ServerPropertiesServerPane: TDCServerPropertiesPane, ObservableObjec
 
 	func turnOnSecuredConnection()
 	{
+		/* A network from the list without one: its server, in the fields */
+		if (entersManually == false) {
+			guard let network = network, network.prefersSecuredConnection == false else {
+				return
+			}
+
+			enterManually()
+		}
+
 		if (secure) {
 			return
 		}
@@ -308,6 +373,11 @@ final class ServerPropertiesServerPane: TDCServerPropertiesPane, ObservableObjec
 		(webSocketAddress != nil)
 	}
 
+	private var typedNetwork: IRCNetwork?
+	{
+		(networkList.networkNamed(addressValue) ?? networkList.network(withServerAddress: addressValue))
+	}
+
 	/* A known network's name or server fills in its port and security; leaving
 	 it gives back the values from before it was chosen */
 	private func fillInKnownNetwork()
@@ -320,7 +390,7 @@ final class ServerPropertiesServerPane: TDCServerPropertiesPane, ObservableObjec
 
 		lastAddressValue = value
 
-		guard let network = (networkList.networkNamed(value) ?? networkList.network(withServerAddress: value)) else {
+		guard let network = typedNetwork else {
 			restorePreviousPrimaryServer()
 
 			return
@@ -384,8 +454,32 @@ final class ServerPropertiesServerPane: TDCServerPropertiesPane, ObservableObjec
 		return servers
 	}
 
-	/* The fields show the first server; a new server connects securely */
+	/* A new server is chosen from the list. One that isn't just as listed (another
+	 port, a password) shows its fields, so nothing it is set to is hidden. */
 	private func loadPrimaryServer()
+	{
+		network = primaryServer.flatMap { listedNetwork(for: $0) }
+
+		entersManually = (primaryServer != nil && network == nil)
+
+		loadFields()
+	}
+
+	private func listedNetwork(for server: IRCServer) -> IRCNetwork?
+	{
+		guard server.webSocketPath == nil,
+			  (server.serverPassword ?? "").isEmpty,
+			  let network = networkList.network(withServerAddress: server.serverAddress),
+			  network.serverPort == server.serverPort,
+			  network.prefersSecuredConnection == server.prefersSecuredConnection else {
+			return nil
+		}
+
+		return network
+	}
+
+	/* The fields show the first server; a new server connects securely */
+	private func loadFields()
 	{
 		guard let server = primaryServer else {
 			address = ""
@@ -396,13 +490,7 @@ final class ServerPropertiesServerPane: TDCServerPropertiesPane, ObservableObjec
 			return
 		}
 
-		if let webSocketAddress = server.webSocketAddress {
-			address = webSocketAddress
-		} else if let network = networkList.network(withServerAddress: server.serverAddress) {
-			address = network.networkName
-		} else {
-			address = server.serverAddress
-		}
+		address = (server.webSocketAddress ?? server.serverAddress)
 
 		port = String(server.serverPort)
 
@@ -411,8 +499,49 @@ final class ServerPropertiesServerPane: TDCServerPropertiesPane, ObservableObjec
 		password = (server.serverPassword ?? "")
 	}
 
-	/* The first server follows the fields */
+	/* The first server follows the network or the fields, and a new
+	 connection's name follows the first server until it's changed */
 	private func rebuildPrimaryServer()
+	{
+		let previousName = suggestedName
+
+		primaryServer = (entersManually ? serverFromFields() : serverFromNetwork())
+
+		let newName = suggestedName
+
+		if (isNewServer && newName != previousName && [previousName, Self.unnamed, ""].contains(name)) {
+			name = newName
+		}
+	}
+
+	private static let unnamed = LocalizedKey("BasicLanguage[vfu-c0]")
+
+	private var suggestedName: String
+	{
+		guard let address = primaryServer?.serverAddress, address.isEmpty == false else {
+			return Self.unnamed
+		}
+
+		return (networkList.network(withServerAddress: address)?.networkName ?? address)
+	}
+
+	private func serverFromNetwork() -> IRCServer
+	{
+		let server = ((primaryServer?.mutableCopy() as? IRCServerMutable) ?? IRCServerMutable())
+
+		server.serverAddress = (network?.serverAddress ?? "")
+		server.serverPort = (network?.serverPort ?? IRCConnectionDefaultSecureServerPort)
+
+		server.prefersSecuredConnection = (network?.prefersSecuredConnection ?? true)
+
+		server.webSocketPath = nil
+
+		server.serverPassword = ""
+
+		return (server.copy() as! IRCServer)
+	}
+
+	private func serverFromFields() -> IRCServer
 	{
 		let server = ((primaryServer?.mutableCopy() as? IRCServerMutable) ?? IRCServerMutable())
 
@@ -441,7 +570,7 @@ final class ServerPropertiesServerPane: TDCServerPropertiesPane, ObservableObjec
 
 		server.serverPassword = password.trimmingCharacters(in: .whitespacesAndNewlines)
 
-		primaryServer = (server.copy() as! IRCServer)
+		return (server.copy() as! IRCServer)
 	}
 
 	// MARK: - Fallback servers
@@ -556,6 +685,11 @@ final class ServerPropertiesServerPane: TDCServerPropertiesPane, ObservableObjec
 		return nil
 	}
 
+	var networkError: String?
+	{
+		(network == nil) ? ServerPropertiesText("spp-srv-nonet") : nil
+	}
+
 	var addressError: String?
 	{
 		let value = addressValue
@@ -585,6 +719,11 @@ final class ServerPropertiesServerPane: TDCServerPropertiesPane, ObservableObjec
 	var shownNameError: String?
 	{
 		shows("name") ? nameError : nil
+	}
+
+	var shownNetworkError: String?
+	{
+		showsAllErrors ? networkError : nil
 	}
 
 	var shownAddressError: String?
@@ -897,6 +1036,15 @@ struct ServerPage: View
 				ServerPropertiesPageHeader(page: .server)
 			}
 
+			/* Through a bouncer: its address and login, not the server's own */
+			if let account = pane.bouncerAccount {
+				ServerBouncerSection(pane: pane, account: account)
+			} else if pane.entersManually {
+				ServerManualSection(pane: pane)
+			} else {
+				ServerNetworkSection(pane: pane)
+			}
+
 			Section {
 				ServerPropertiesField(title: ServerPropertiesText("spp-srv-name"),
 									  help: ServerPropertiesText("spp-srv-nameh"),
@@ -911,42 +1059,6 @@ struct ServerPage: View
 				}
 			}
 
-			/* Through a bouncer: its address and login, not the server's own */
-			if let account = pane.bouncerAccount {
-				ServerBouncerSection(pane: pane, account: account)
-			} else {
-				Section {
-					ServerPropertiesField(title: ServerPropertiesText("spp-srv-addr"),
-										  help: ServerPropertiesText("spp-srv-addrh"),
-										  error: pane.shownAddressError) {
-						HStack(spacing: 6) {
-							TextField(ServerPropertiesText("spp-srv-addr"), text: pane.addressBinding, prompt: Text(verbatim: "irc.example.com"))
-
-							ServerNetworkPicker(networks: pane.networkList.listOfNetworks) { (network) in
-								pane.chooseNetwork(network)
-							}
-						}
-					}
-
-					ServerPropertiesField(title: ServerPropertiesText("spp-srv-port"),
-										  help: (pane.isWebSocket ? ServerPropertiesText("spp-srv-wsh") : nil),
-										  error: pane.shownPortError) {
-						TextField(ServerPropertiesText("spp-srv-port"), text: pane.portBinding)
-							.frame(width: 80)
-					}
-					.disabled(pane.isWebSocket)
-
-					SettingToggle(title: ServerPropertiesText("spp-srv-tls"), help: ServerPropertiesText("spp-srv-tlsh"), isOn: pane.secureBinding)
-						.disabled(pane.isWebSocket)
-
-					ServerPropertiesField(title: ServerPropertiesText("spp-srv-pass"),
-										  help: ServerPropertiesText("spp-srv-passh"),
-										  error: nil) {
-						SecureField(ServerPropertiesText("spp-srv-pass"), text: pane.passwordBinding, prompt: Text(ServerPropertiesText("spp-optional")))
-					}
-				}
-			}
-
 			Section(ServerPropertiesText("spp-srv-h2")) {
 				SettingToggle(title: ServerPropertiesText("spp-srv-c1"), isOn: $pane.autoConnect)
 
@@ -956,6 +1068,91 @@ struct ServerPage: View
 			}
 		}
 		.formStyle(.grouped)
+	}
+}
+
+/// The network to connect to, chosen from the list
+struct ServerNetworkSection: View
+{
+	@ObservedObject var pane: ServerPropertiesServerPane
+
+	private var help: String
+	{
+		guard let network = pane.network else {
+			return ServerPropertiesText("spp-srv-neth")
+		}
+
+		return ServerPropertiesText((network.prefersSecuredConnection ? "spp-srv-nets" : "spp-srv-netp"), network.serverAddress, network.serverPort)
+	}
+
+	private func enterManually()
+	{
+		withMotionAnimation {
+			pane.enterManually()
+		}
+	}
+
+	var body: some View
+	{
+		Section {
+			ServerPropertiesField(title: ServerPropertiesText("spp-srv-net"),
+								  help: help,
+								  error: pane.shownNetworkError) {
+				ServerNetworkPicker(networks: pane.networkList.listOfNetworks, selected: pane.network, choose: pane.chooseNetwork, enterManually: enterManually)
+			}
+
+			HStack(spacing: 18) {
+				if (pane.isNewServer) {
+					Button(ServerPropertiesText("spp-srv-help")) {
+						pane.helpChoose()
+					}
+				}
+
+				Button(ServerPropertiesText("spp-srv-manual"), action: enterManually)
+			}
+			.buttonStyle(.link)
+		}
+	}
+}
+
+/// The server's address, port, security and password, entered by hand
+struct ServerManualSection: View
+{
+	@ObservedObject var pane: ServerPropertiesServerPane
+
+	var body: some View
+	{
+		Section {
+			ServerPropertiesField(title: ServerPropertiesText("spp-srv-server"),
+								  help: ServerPropertiesText("spp-srv-serverh"),
+								  error: pane.shownAddressError) {
+				TextField(ServerPropertiesText("spp-srv-server"), text: pane.addressBinding, prompt: Text(verbatim: "irc.example.com"))
+			}
+
+			ServerPropertiesField(title: ServerPropertiesText("spp-srv-port"),
+								  help: (pane.isWebSocket ? ServerPropertiesText("spp-srv-wsh") : nil),
+								  error: pane.shownPortError) {
+				TextField(ServerPropertiesText("spp-srv-port"), text: pane.portBinding)
+					.frame(width: 80)
+			}
+			.disabled(pane.isWebSocket)
+
+			SettingToggle(title: ServerPropertiesText("spp-srv-tls"), help: ServerPropertiesText("spp-srv-tlsh"), isOn: pane.secureBinding)
+				.disabled(pane.isWebSocket)
+
+			ServerPropertiesField(title: ServerPropertiesText("spp-srv-pass"),
+								  help: ServerPropertiesText("spp-srv-passh"),
+								  error: nil) {
+				SecureField(ServerPropertiesText("spp-srv-pass"), text: pane.passwordBinding, prompt: Text(ServerPropertiesText("spp-optional")))
+			}
+
+			Button(ServerPropertiesText("spp-srv-list")) {
+				withMotionAnimation {
+					pane.chooseFromList()
+				}
+			}
+			.buttonStyle(.link)
+		}
 	}
 }
 
@@ -1351,11 +1548,16 @@ struct FallbackServerFields: View
 
 // MARK: - Choosing a network
 
-/// The networks IRC Atlas lists, too many for a menu: searched by name or address
+/// The networks IRC Atlas lists, too many for a menu: searched by name or address,
+/// the well-known ones first
 struct ServerNetworkPicker: View
 {
+	private static let wellKnownNames: Set = ["Libera.Chat", "Undernet", "IRCnet", "OFTC", "Rizon", "EFnet", "DALnet", "QuakeNet"]
+
 	let networks: [IRCNetwork]
+	let selected: IRCNetwork?
 	let choose: (IRCNetwork) -> Void
+	let enterManually: () -> Void
 
 	@State private var isShown = false
 	@State private var search = ""
@@ -1371,6 +1573,53 @@ struct ServerNetworkPicker: View
 		return networks.filter { ($0.networkName.localizedCaseInsensitiveContains(query) || $0.serverAddress.localizedCaseInsensitiveContains(query)) }
 	}
 
+	private var wellKnown: [IRCNetwork]
+	{
+		matching.filter { Self.wellKnownNames.contains($0.networkName) }
+	}
+
+	private var others: [IRCNetwork]
+	{
+		matching.filter { Self.wellKnownNames.contains($0.networkName) == false }
+	}
+
+	@ViewBuilder
+	private func section(_ title: String, _ networks: [IRCNetwork]) -> some View
+	{
+		if (networks.isEmpty == false) {
+			Section(title) {
+				ForEach(networks, id: \.networkName, content: row)
+			}
+		}
+	}
+
+	private func row(_ network: IRCNetwork) -> some View
+	{
+		Button {
+			isShown = false
+
+			choose(network)
+		} label: {
+			HStack {
+				Text(verbatim: network.networkName)
+
+				if (network.networkName == selected?.networkName) {
+					Image(systemName: "checkmark")
+						.accessibilityHidden(true)
+				}
+
+				Spacer()
+
+				Text(verbatim: network.serverAddress)
+					.font(.caption)
+					.foregroundStyle(.secondary)
+			}
+			.contentShape(Rectangle())
+		}
+		.buttonStyle(.plain)
+		.accessibilityAddTraits((network.networkName == selected?.networkName) ? .isSelected : [])
+	}
+
 	var body: some View
 	{
 		Button {
@@ -1378,49 +1627,51 @@ struct ServerNetworkPicker: View
 
 			isShown = true
 		} label: {
-			HStack(spacing: 3) {
-				Text(ServerPropertiesText("spp-srv-networks"))
+			HStack(spacing: 6) {
+				Text(selected?.networkName ?? ServerPropertiesText("spp-srv-choose"))
 
-				Image(systemName: "chevron.down")
+				Image(systemName: "chevron.up.chevron.down")
 					.font(.caption2)
 					.accessibilityHidden(true)
 			}
 		}
-		.buttonStyle(.borderless)
 		.fixedSize()
+		.accessibilityLabel(ServerPropertiesText("spp-srv-net"))
+		.accessibilityValue(selected?.networkName ?? ServerPropertiesText("spp-srv-choose"))
 		.popover(isPresented: $isShown, arrowEdge: .bottom) {
 			VStack(spacing: 6) {
 				TextField(ServerPropertiesText("spp-srv-netsearch"), text: $search)
 					.textFieldStyle(.roundedBorder)
 					.multilineTextAlignment(.leading)
 					.onSubmit {
-						if (search.isEmpty == false), let first = matching.first {
+						if (search.isEmpty == false), let first = (wellKnown.first ?? others.first) {
 							isShown = false
 
 							choose(first)
 						}
 					}
 
-				List(matching, id: \.networkName) { (network) in
-					Button {
-						isShown = false
+				List {
+					section(ServerPropertiesText("spp-srv-known"), wellKnown)
 
-						choose(network)
-					} label: {
-						HStack {
-							Text(verbatim: network.networkName)
-
-							Spacer()
-
-							Text(verbatim: network.serverAddress)
-								.font(.caption)
-								.foregroundStyle(.secondary)
-						}
-						.contentShape(Rectangle())
-					}
-					.buttonStyle(.plain)
+					section(ServerPropertiesText("spp-srv-more"), others)
 				}
 				.listStyle(.plain)
+				.overlay {
+					if (matching.isEmpty) {
+						VStack(spacing: 6) {
+							Text(ServerPropertiesText("spp-srv-nomatch"))
+								.foregroundStyle(.secondary)
+
+							Button(ServerPropertiesText("spp-srv-manual")) {
+								isShown = false
+
+								enterManually()
+							}
+							.buttonStyle(.link)
+						}
+					}
+				}
 			}
 			.padding(8)
 			.frame(width: 340, height: 300)

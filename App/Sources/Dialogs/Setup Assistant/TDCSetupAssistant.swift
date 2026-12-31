@@ -81,7 +81,7 @@ enum SetupPath
 	case newInstall
 	case upgrade // Textual 7 or an earlier version was found
 	case importOnly // File > Import Settings from Textual 7…
-	case serversOnly // no servers yet, from the main window
+	case serversOnly // no servers yet, from the main window, or Help Me Choose… when adding one
 	case again // Help > Setup Assistant…: on today's settings, with the main window open
 }
 
@@ -145,11 +145,11 @@ final class SetupModel: ObservableObject
 	}
 
 	/// Where the steps that don't begin at Welcome begin, once there's a window
-	func begin()
+	func begin(atInterests: Bool = false)
 	{
 		switch path {
 			case .serversOnly:
-				helpsChoose = TPCPreferencesUserDefaults.shared().bool(forKey: Self.newToIRCKey)
+				helpsChoose = (atInterests || TPCPreferencesUserDefaults.shared().bool(forKey: Self.newToIRCKey))
 
 				prepareServers()
 
@@ -204,7 +204,7 @@ final class SetupModel: ObservableObject
 			self?.objectWillChange.send()
 		}
 
-		if (keepsCurrentSettings) {
+		if (keepsCurrentSettings || path == .serversOnly) {
 			let saved = TDCSettingsBridge.savedServerSummaries()
 
 			importedServers = saved.map { (server) in
@@ -214,7 +214,10 @@ final class SetupModel: ObservableObject
 				return ((channels == 1) ? SetupText("sa-sv-line-1", name) : SetupText("sa-sv-line", name, channels))
 			}
 
-			if let nickname = saved.first?["nickname"] as? String, nickname.isEmpty == false {
+			/* An automatic one isn't suggested as a name. Only where Your name comes
+			 next, though: the other paths add servers with it without asking. */
+			if let nickname = saved.first?["nickname"] as? String, nickname.isEmpty == false,
+			   (path != .serversOnly || TPCPreferences.isAutomaticNickname(nickname) == false) {
 				model.nickname = nickname
 			}
 
@@ -479,8 +482,8 @@ final class SetupModel: ObservableObject
 			return
 		}
 
-		/* Only a rerun has a world to look in. Linking is decided when it's all created, after setup */
-		let hasWorld = (path == .again)
+		/* Only a rerun, or adding to today's servers, has a world to look in. Linking is decided when it's all created, after setup */
+		let hasWorld = (path == .again || (path == .serversOnly && importedServers.isEmpty == false))
 
 		let sheet = AddBouncerSheet(existingClient: { (network, account) in
 			(hasWorld ? TDCSettingsBridge.existingServer(for: network, of: account) : nil)
@@ -661,6 +664,17 @@ final class SetupAssistant: NSObject, NSWindowDelegate
 		openBesideMainWindow(path: .serversOnly)
 	}
 
+	/// Help Me Choose… when adding a server: from the interests, whoever they are
+	static func helpChooseServer()
+	{
+		/* Open already, further on or on the whole list */
+		if let assistant = openBeside, assistant.model.path == .serversOnly {
+			assistant.model.showInterests()
+		}
+
+		openBesideMainWindow(path: .serversOnly, atInterests: true)
+	}
+
 	/// Help > Setup Assistant…
 	@objc static func runAgain()
 	{
@@ -672,7 +686,7 @@ final class SetupAssistant: NSObject, NSWindowDelegate
 
 	private var isModal = false
 
-	private static func openBesideMainWindow(path: SetupPath)
+	private static func openBesideMainWindow(path: SetupPath, atInterests: Bool = false)
 	{
 		if let assistant = openBeside {
 			assistant.window.makeKeyAndOrderFront(nil)
@@ -684,7 +698,7 @@ final class SetupAssistant: NSObject, NSWindowDelegate
 
 		openBeside = assistant
 
-		assistant.model.begin()
+		assistant.model.begin(atInterests: atInterests)
 
 		assistant.window.center()
 		assistant.window.makeKeyAndOrderFront(nil)

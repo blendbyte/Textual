@@ -75,7 +75,12 @@ NS_ASSUME_NONNULL_BEGIN
 
 	NSArray *networkNamesUnsorted = networkList.allKeys;
 
-	NSArray *networkNamesSorted = [networkNamesUnsorted sortedArrayUsingSelector:@selector(caseInsensitiveCompare:)];
+	/* Largest first, as in the setup window; those without a known size last */
+	NSArray *networkNamesSorted = [networkNamesUnsorted sortedArrayUsingComparator:^NSComparisonResult(NSString *name1, NSString *name2) {
+		NSComparisonResult bySize = [networkList[name2][@"users"] compare:networkList[name1][@"users"]];
+
+		return ((bySize == NSOrderedSame) ? [name1 caseInsensitiveCompare:name2] : bySize);
+	}];
 
 	for (NSString *networkName in networkNamesSorted) {
 		NSDictionary<NSString *, id> *networkConfiguration = networkList[networkName];

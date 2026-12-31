@@ -84,6 +84,10 @@ typedef NS_ENUM(NSUInteger, TXInlineMediaDomainRuleMode) {
 @interface TPCPreferences (TPCPreferencesLocalPrivate)
 + (void)initPreferences;
 
+/* "Guest" and a random number, which nobody chose. The number is a new one at
+ each launch, so a saved server's isn't defaultNickname. */
++ (BOOL)isAutomaticNickname:(NSString *)nickname;
+
 /* Textual 7's Caffeine extension setting becomes "PreventSleepWhileConnected" (once) */
 + (void)migrateCaffeinePreference;
 

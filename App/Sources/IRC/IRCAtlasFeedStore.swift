@@ -188,7 +188,8 @@ final class AtlasFeedStore: NSObject, ObservableObject
 			configurations[network.name] = [
 				"serverAddress": network.host,
 				"serverPort": Int(network.port),
-				"prefersSecuredConnection": network.tls
+				"prefersSecuredConnection": network.tls,
+				"users": (network.users ?? -1)
 			]
 		}
 

@@ -107,6 +107,18 @@ NSNotificationName const TPCPreferencesPreventSleepWhileConnectedChangedNotifica
 	[RZUserDefaults() registerDefaults:@{@"DefaultIdentity -> Nickname" : nickname}];
 }
 
++ (BOOL)isAutomaticNickname:(NSString *)nickname
+{
+	NSParameterAssert(nickname != nil);
+
+	/* The registered default has this launch's number by now */
+	NSString *nicknamePrefix = [[self _defaultNicknamePrefix] stringByTrimmingCharactersInSet:[NSCharacterSet decimalDigitCharacterSet]];
+
+	NSString *pattern = [NSString stringWithFormat:@"^%@[0-9]{1,2}$", [NSRegularExpression escapedPatternForString:nicknamePrefix]];
+
+	return ([nickname rangeOfString:pattern options:NSRegularExpressionSearch].location != NSNotFound);
+}
+
 + (NSString *)defaultNickname
 {
 	return [RZUserDefaults() objectForKey:@"DefaultIdentity -> Nickname"];
