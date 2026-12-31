@@ -202,6 +202,11 @@ NSString * const TDCSettingsBridgeStylePreviewsDidChangeNotification = @"TDCSett
 	return [worldController() clientAddedByHandForNetwork:network ofAccount:account];
 }
 
++ (NSArray<IRCClient *> *)serversNotLinkedToBouncer
+{
+	return [worldController() clientsNotLinkedToBouncer];
+}
+
 + (void)addBouncerWithAccount:(IRCBouncerAccount *)account networks:(NSArray<IRCBouncerNetwork *> *)networks connect:(BOOL)connect
 {
 	[self addBouncerWithAccount:account networks:networks linkedClients:nil connect:connect];

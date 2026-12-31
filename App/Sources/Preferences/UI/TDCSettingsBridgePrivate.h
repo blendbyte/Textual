@@ -55,6 +55,7 @@ TEXTUAL_EXTERN NSString * const TDCSettingsBridgeStylePreviewsDidChangeNotificat
 /* Servers chosen in the setup window, created once the main window exists */
 + (void)addServerWithConfig:(IRCClientConfig *)config browsesChannels:(BOOL)browsesChannels selects:(BOOL)selects;
 + (nullable IRCClient *)existingServerForNetwork:(IRCBouncerNetwork *)network ofAccount:(IRCBouncerAccount *)account NS_SWIFT_NAME(existingServer(for:of:));
++ (NSArray<IRCClient *> *)serversNotLinkedToBouncer;
 + (void)addBouncerWithAccount:(IRCBouncerAccount *)account networks:(NSArray<IRCBouncerNetwork *> *)networks connect:(BOOL)connect;
 + (void)addBouncerWithAccount:(IRCBouncerAccount *)account networks:(NSArray<IRCBouncerNetwork *> *)networks linkedClients:(nullable NSDictionary<NSString *, IRCClient *> *)linkedClients connect:(BOOL)connect;
 

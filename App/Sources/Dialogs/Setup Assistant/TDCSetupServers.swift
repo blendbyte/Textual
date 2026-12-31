@@ -149,6 +149,10 @@ final class SetupServersModel: ObservableObject
 	@Published var isNewcomer = true
 
 	@Published private(set) var picked: [SetupServer] = []
+
+	/* Ticked by setup, until a tick is changed or Continue goes on with it */
+	private var suggestedID: String?
+
 	@Published var focusID: String?
 	@Published private var channelChoices: [String: Bool] = [:]
 
@@ -236,17 +240,34 @@ final class SetupServersModel: ObservableObject
 
 		let shown = suggestions.networks
 
+		/* Typed addresses have rows of their own */
 		picked = picked.filter { (server) in
-			shown.contains { $0.id == server.id }
+			(server.network == nil || shown.contains { $0.id == server.id })
 		}
 
-		if (picked.isEmpty), let first = shown.first {
+		/* A bouncer is a place to start already */
+		if (picked.isEmpty && bouncers.isEmpty), let first = shown.first(where: { isAlreadyAdded($0) == false }) {
 			picked = [SetupServer(network: first)]
+
+			suggestedID = first.id
 		}
 
 		if (shown.contains { $0.id == focusID } == false) {
-			focusID = shown.first?.id
+			focusID = (picked.first { $0.network != nil }?.id ?? shown.first?.id)
 		}
+	}
+
+	func keepSuggestion()
+	{
+		suggestedID = nil
+	}
+
+	/// Whoever adds a bouncer instead didn't pick it
+	func dropSuggestion()
+	{
+		picked.removeAll { $0.id == suggestedID }
+
+		suggestedID = nil
 	}
 
 	func starters(on network: AtlasNetwork) -> [AtlasStarterChannel]
@@ -271,6 +292,8 @@ final class SetupServersModel: ObservableObject
 
 	func setTicked(_ ticked: Bool, _ starter: AtlasStarterChannel, on network: AtlasNetwork)
 	{
+		keepSuggestion()
+
 		channelChoices[choiceKey(network, starter.channel)] = ticked
 	}
 
@@ -343,6 +366,11 @@ final class SetupServersModel: ObservableObject
 
 	// MARK: Picking
 
+	var pickedAddresses: [SetupServer]
+	{
+		picked.filter { $0.network == nil }
+	}
+
 	func isPicked(_ id: String) -> Bool
 	{
 		picked.contains { $0.id == id }
@@ -350,6 +378,8 @@ final class SetupServersModel: ObservableObject
 
 	func toggle(_ server: SetupServer)
 	{
+		keepSuggestion()
+
 		/* The tick is all the keyboard reaches of a row: the panel follows it */
 		if (server.network != nil) {
 			focusID = server.id
@@ -394,6 +424,13 @@ final class SetupServersModel: ObservableObject
 		/* The same bouncer and login again: the networks chosen now */
 		bouncers.removeAll { (pending) in
 			pending.account.hasSameLogin(as: bouncer.account)
+		}
+
+		/* One network to a server, as in the sheet: another bouncer's that had it is added as new */
+		for index in bouncers.indices {
+			bouncers[index].linkedClients = bouncers[index].linkedClients?.filter { (_, client) in
+				(bouncer.linkedClients?.values.contains { $0 === client } != true)
+			}
 		}
 
 		bouncers.append(bouncer)
@@ -946,6 +983,35 @@ struct SetupTick: View
 	}
 }
 
+/// An address someone typed; without its tick it's gone
+struct SetupAddressRow: View
+{
+	@ObservedObject var model: SetupServersModel
+
+	let server: SetupServer
+
+	var body: some View
+	{
+		HStack(spacing: 8) {
+			SetupTick(ticked: true, label: server.name) {
+				model.toggle(server)
+			}
+
+			Text(verbatim: "\(server.host):\(server.port)")
+
+			Spacer(minLength: 4)
+
+			if (server.tls == false) {
+				Text(SetupText("sa-sl-plain"))
+					.font(.caption)
+					.foregroundStyle(.orange)
+			}
+		}
+		.padding(.horizontal, 10)
+		.padding(.vertical, 7)
+	}
+}
+
 /// "Use Anyway" for a network that isn't encrypted or whose certificate is wrong
 private struct SetupWarningModifier: ViewModifier
 {
@@ -1089,12 +1155,18 @@ struct SetupSuggestionsStep: View
 
 			HStack(alignment: .top, spacing: 12) {
 				SetupGroup {
+					let addresses = model.pickedAddresses
+
+					ForEach(addresses) { (server) in
+						SetupAddressRow(model: model, server: server)
+					}
+
 					if (current.networks.isEmpty) {
-						SetupTextRow(divider: false, title: SetupText("sa-sg-none-t"), text: SetupText("sa-sg-none-d"))
+						SetupTextRow(divider: (addresses.isEmpty == false), title: SetupText("sa-sg-none-t"), text: SetupText("sa-sg-none-d"))
 					}
 
 					ForEach(Array(current.networks.enumerated()), id: \.element.id) { (offset, network) in
-						row(network, divider: (offset > 0))
+						row(network, divider: (offset > 0 || addresses.isEmpty == false))
 					}
 				}
 
@@ -1118,6 +1190,7 @@ struct SetupSuggestionsStep: View
 	private func row(_ network: AtlasNetwork, divider: Bool) -> some View
 	{
 		let picked = model.isPicked(network.id)
+		let alreadyAdded = model.isAlreadyAdded(network)
 
 		return VStack(alignment: .leading, spacing: 0) {
 			if (divider) {
@@ -1126,13 +1199,24 @@ struct SetupSuggestionsStep: View
 			}
 
 			HStack(alignment: .top, spacing: 8) {
-				SetupTick(ticked: picked, label: network.name) {
+				SetupTick(ticked: (alreadyAdded || picked), label: network.name) {
 					model.toggle(SetupServer(network: network))
 				}
+				.disabled(alreadyAdded)
 
 				VStack(alignment: .leading, spacing: 2) {
-					Text(verbatim: network.name)
-						.fontWeight(.medium)
+					HStack {
+						Text(verbatim: network.name)
+							.fontWeight(.medium)
+
+						if (alreadyAdded) {
+							Spacer(minLength: 4)
+
+							Text(SetupText("sa-sv-have"))
+								.font(.caption)
+								.foregroundStyle(.secondary)
+						}
+					}
 
 					Text(verbatim: network.description)
 						.font(.callout)
@@ -1288,8 +1372,8 @@ struct SetupNetworksStep: View
 						.padding(10)
 				}
 
-				ForEach(pickedAddresses) { (server) in
-					addressRow(server)
+				ForEach(model.pickedAddresses) { (server) in
+					SetupAddressRow(model: model, server: server)
 				}
 
 				ForEach(networks, id: \.id) { (network) in
@@ -1303,11 +1387,6 @@ struct SetupNetworksStep: View
 		.frame(maxWidth: .infinity, minHeight: 210, maxHeight: 210)
 		.background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(.quinary))
 		.clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-	}
-
-	private var pickedAddresses: [SetupServer]
-	{
-		model.picked.filter { $0.network == nil }
 	}
 
 	private func typedRow(_ server: SetupServer) -> some View
@@ -1338,21 +1417,6 @@ struct SetupNetworksStep: View
 		}
 		.buttonStyle(.plain)
 		.disabled(alreadyAdded)
-	}
-
-	private func addressRow(_ server: SetupServer) -> some View
-	{
-		HStack(spacing: 8) {
-			SetupTick(ticked: true, label: server.name) {
-				model.toggle(server)
-			}
-
-			Text(verbatim: "\(server.host):\(server.port)")
-
-			Spacer(minLength: 0)
-		}
-		.padding(.horizontal, 10)
-		.padding(.vertical, 7)
 	}
 
 	private func row(_ network: AtlasNetwork) -> some View
@@ -1509,6 +1573,11 @@ struct SetupYourNameStep: View
 
 				(Text(verbatim: server.name + ": ").fontWeight(.medium)
 					+ Text(channels.isEmpty ? SetupText("sa-sy-browse") : channels.joined(separator: ", ")))
+			}
+
+			ForEach(Array(model.bouncers.enumerated()), id: \.offset) { (_, bouncer) in
+				(Text(verbatim: bouncer.account.serverAddress + ": ").fontWeight(.medium)
+					+ Text(verbatim: bouncer.networks.map(\.name).joined(separator: ", ")))
 			}
 		}
 		.font(.callout)

@@ -296,6 +296,10 @@ final class SetupModel: ObservableObject
 
 	func goForward()
 	{
+		if (step == .suggestions || step == .networks) {
+			serversModel?.keepSuggestion()
+		}
+
 		/* An address typed and not yet added is what Continue means */
 		if (step == .networks), let servers = serversModel, let typed = servers.typedServer {
 			/* A server has that address already: the list says so, nothing moves on */
@@ -496,6 +500,10 @@ final class SetupModel: ObservableObject
 			self?.bouncerAdded()
 		})
 
+		if (hasWorld) {
+			sheet.serversToLinkTo = TDCSettingsBridge.serversNotLinkedToBouncer()
+		}
+
 		sheet.hostingOfferURL = TDCSettingsBridge.bouncerHostingOfferURL()
 
 		sheet.begin(in: window)
@@ -503,6 +511,8 @@ final class SetupModel: ObservableObject
 
 	private func bouncerAdded()
 	{
+		serversModel?.dropSuggestion()
+
 		let hasPicked = (serversModel?.picked.isEmpty == false)
 
 		if (step == .importedServers) {
