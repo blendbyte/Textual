@@ -43,7 +43,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @class IRCBouncerAccount, IRCClient;
 
-@class IRCTreeItem;
+@class IRCTreeItem, TVCMainWindow;
 
 @interface TXMenuController ()
 @property (nonatomic, copy, nullable) NSString *pointedNickname; // Takes priority if sender of an action returns nil userInfo value
@@ -72,6 +72,10 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)editBouncerAccount:(IRCBouncerAccount *)account;
 - (void)editBouncerAccount:(IRCBouncerAccount *)account inWindow:(nullable NSWindow *)window;
 - (void)editBouncerAccount:(IRCBouncerAccount *)account inWindow:(nullable NSWindow *)window showingNetworks:(BOOL)showingNetworks; // its networks in view (to add some)
+
+/* Check for New Networks (Server menu, a bouncer's heading): asks the bouncer
+ through a connected server, then shows its networks in Edit Bouncer */
+- (void)checkBouncerAccountForNewNetworks:(IRCBouncerAccount *)account inWindow:(TVCMainWindow *)window;
 @end
 
 @interface TXMenuController (MembersPrivate)

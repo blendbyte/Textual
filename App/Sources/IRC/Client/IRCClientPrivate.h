@@ -58,6 +58,9 @@ enum : unsigned long long {
 	ClientIRCv3SupportedCapabilityBouncerNetworksNotify	= 1ULL << 39  // soju.im/bouncer-networks-notify
 };
 
+/* The server (object) received its bouncer's networks or a change to them */
+TEXTUAL_EXTERN NSNotificationName const IRCClientBouncerNetworksChangedNotification;
+
 /* A bouncer's list of networks changed (object: the IRCClient; see bouncerNetworks) */
 
 @interface IRCClient ()

@@ -947,6 +947,15 @@ NS_ASSUME_NONNULL_BEGIN
 			return linked;
 		}
 
+		case MTMMServerCheckForNewNetworks: // "Check for New Networks", shown for a server going through a bouncer
+		{
+			IRCBouncerAccount *account = u.bouncerAccount;
+
+			menuItem.hidden = (account == nil);
+
+			return (account && [worldController() clientCheckingNetworksOfBouncerAccount:account] != nil);
+		}
+
 		case MTMMServerDuplicateServer: // "Duplicate Server"
 		case MTMMServerAddChannel: // "Add Channel…"
 		case MTMMServerServerProperties: // "Server Properties…"

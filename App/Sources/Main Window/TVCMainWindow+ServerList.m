@@ -1006,6 +1006,8 @@ static NSString * const TVCMainWindowGroupsServersByBouncerDefaultsKey = @"Windo
 
 	menu.autoenablesItems = NO;
 
+	IRCBouncerAccount *account = heading.account;
+
 	NSMenuItem *editItem = [menu addItemWithTitle:TXTLS(@"BasicLanguage[bnc-m3]") action:@selector(editBouncerOfHeading:) keyEquivalent:@""];
 
 	editItem.target = self;
@@ -1016,7 +1018,7 @@ static NSString * const TVCMainWindowGroupsServersByBouncerDefaultsKey = @"Windo
 
 	checkItem.target = self;
 	checkItem.representedObject = heading;
-	checkItem.enabled = ([self clientCheckingNetworksOfBouncerHeading:heading] != nil);
+	checkItem.enabled = (account && [worldController() clientCheckingNetworksOfBouncerAccount:account] != nil);
 
 	[menu addItem:[NSMenuItem separatorItem]];
 
@@ -1042,60 +1044,13 @@ static NSString * const TVCMainWindowGroupsServersByBouncerDefaultsKey = @"Windo
 	}
 }
 
-/* The one holding the bouncer's list, as Textual reads the first one it
- finds; otherwise any that can ask */
-- (nullable IRCClient *)clientCheckingNetworksOfBouncerHeading:(TVCServerListBouncerHeading *)heading
-{
-	NSParameterAssert(heading != nil);
-
-	IRCBouncerAccount *account = heading.account;
-
-	if (account == nil) {
-		return nil;
-	}
-
-	IRCClient *checkingClient = nil;
-
-	for (IRCClient *client in [worldController() clientsOfBouncerAccount:account]) {
-		if (client.bouncerNetworks) {
-			return ((client.canRequestBouncerNetworks) ? client : checkingClient);
-		}
-
-		if (checkingClient == nil && client.canRequestBouncerNetworks) {
-			checkingClient = client;
-		}
-	}
-
-	return checkingClient;
-}
-
-/* The answer updates the notices as an automatic check would; Edit Bouncer
- then shows the networks, so there's an answer when nothing changed */
 - (void)checkBouncerOfHeadingForNewNetworks:(NSMenuItem *)sender
 {
-	TVCServerListBouncerHeading *heading = sender.representedObject;
+	IRCBouncerAccount *account = ((TVCServerListBouncerHeading *)sender.representedObject).account;
 
-	IRCClient *client = [self clientCheckingNetworksOfBouncerHeading:heading];
-
-	if (client == nil) {
-		return;
+	if (account) {
+		[menuController() checkBouncerAccountForNewNetworks:account inWindow:self];
 	}
-
-	NSString *accountIdentifier = heading.accountIdentifier;
-
-	__weak TVCMainWindow *weakSelf = self;
-
-	[client requestBouncerNetworksThen:^{
-		IRCBouncerAccount *account = [worldController() findBouncerAccountWithId:accountIdentifier];
-
-		TVCMainWindow *window = weakSelf;
-
-		if (account == nil || window == nil || window.attachedSheet) {
-			return;
-		}
-
-		[menuController() editBouncerAccount:account inWindow:window showingNetworks:YES];
-	}];
 }
 
 - (void)connectBouncerHeadingServers:(NSMenuItem *)sender

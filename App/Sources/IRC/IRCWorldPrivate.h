@@ -121,6 +121,10 @@ TEXTUAL_EXTERN NSString * const IRCWorldBouncerAccountsDefaultsKey;
  when the account doesn't check for them. New: networks without a server in
  Textual; removed: linked servers whose network the bouncer doesn't have. */
 - (nullable IRCBouncerNetworkList *)networkListOfBouncerAccount:(IRCBouncerAccount *)account;
+
+/* The server to ask the bouncer for its networks through; nil when none can */
+- (nullable IRCClient *)clientCheckingNetworksOfBouncerAccount:(IRCBouncerAccount *)account;
+
 - (NSArray<IRCBouncerNetwork *> *)networksAddedToBouncerAccount:(IRCBouncerAccount *)account;
 - (NSArray<IRCClient *> *)clientsRemovedFromBouncerAccount:(IRCBouncerAccount *)account;
 

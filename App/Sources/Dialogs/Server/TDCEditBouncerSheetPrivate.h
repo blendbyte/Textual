@@ -41,7 +41,9 @@ NS_ASSUME_NONNULL_BEGIN
 /* The Edit Bouncer sheet (TDCEditBouncerSheet.swift): the account's name,
  address, port, TLS and login, its networks (networks: from a connected
  network of the bouncer, or nil to ask the bouncer), whether to tell about
- changes, and Remove Bouncer…. It hands the edited account to save, a
+ changes, and Remove Bouncer…. It hands the edited account to save, asks
+ checkNetworks to read the networks again through a connected network of the
+ bouncer (NO when there is none: the sheet then asks the bouncer), hands a
  network to add to addNetwork, and Keep Servers (YES) or Remove Servers Too
  (NO) to remove. */
 @interface TDCEditBouncerSheet : NSObject
@@ -49,6 +51,7 @@ NS_ASSUME_NONNULL_BEGIN
 					   networks:(nullable IRCBouncerNetworkList *)networks
 				 existingClient:(IRCClient * _Nullable (^)(IRCBouncerNetwork *network, IRCBouncerAccount *account))existingClientBlock
 						   save:(void (^)(IRCBouncerAccount *account))saveBlock
+				  checkNetworks:(BOOL (^)(void (^completion)(IRCBouncerNetworkList *networks)))checkNetworksBlock
 					 addNetwork:(void (^)(IRCBouncerNetwork *network))addNetworkBlock
 						 remove:(void (^)(BOOL keepServers))removeBlock;
 

@@ -45,6 +45,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+NSNotificationName const IRCClientBouncerNetworksChangedNotification = @"IRCClientBouncerNetworksChangedNotification";
 
 @implementation IRCClient (Bouncer)
 
@@ -321,6 +322,8 @@ NS_ASSUME_NONNULL_BEGIN
 	if (account) {
 		[worldController() bouncerNetworksOfAccountChanged:account];
 	}
+
+	[RZNotificationCenter() postNotificationName:IRCClientBouncerNetworksChangedNotification object:self];
 }
 
 @end

@@ -120,6 +120,8 @@
 "eb-net-fail" = "The bouncer’s networks couldn’t be read: %@";
 "eb-net-none" = "No networks on the bouncer yet.";
 "eb-net-in" = "In Textual";
+"eb-net-same" = "No new networks.";
+"eb-b-check" = "Check for New Networks";
 "eb-b-add" = "Add";
 "eb-b-remove" = "Remove Bouncer…";
 "eb-b-save" = "Save";

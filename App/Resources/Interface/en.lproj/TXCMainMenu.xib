@@ -689,6 +689,12 @@
                                     <action selector="editBouncer:" target="267" id="aB1-bN-c06"/>
                                 </connections>
                             </menuItem>
+                            <menuItem title="Check for New Networks" tag="519" id="aB1-bN-c07">
+                                <modifierMask key="keyEquivalentModifierMask"/>
+                                <connections>
+                                    <action selector="checkBouncerForNewNetworks:" target="267" id="aB1-bN-c08"/>
+                                </connections>
+                            </menuItem>
                             <menuItem title="Duplicate Server" tag="509" id="304">
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <connections>

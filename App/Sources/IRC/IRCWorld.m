@@ -464,6 +464,27 @@ NSString * const IRCWorldWillDestroyChannelNotification = @"IRCWorldWillDestroyC
 	return nil;
 }
 
+/* The one holding the bouncer's list, as Textual reads the first one it
+ finds; otherwise any that can ask */
+- (nullable IRCClient *)clientCheckingNetworksOfBouncerAccount:(IRCBouncerAccount *)account
+{
+	NSParameterAssert(account != nil);
+
+	IRCClient *checkingClient = nil;
+
+	for (IRCClient *client in [self clientsOfBouncerAccount:account]) {
+		if (client.bouncerNetworks) {
+			return ((client.canRequestBouncerNetworks) ? client : checkingClient);
+		}
+
+		if (checkingClient == nil && client.canRequestBouncerNetworks) {
+			checkingClient = client;
+		}
+	}
+
+	return checkingClient;
+}
+
 - (NSArray<IRCBouncerNetwork *> *)networksAddedToBouncerAccount:(IRCBouncerAccount *)account
 {
 	NSParameterAssert(account != nil);

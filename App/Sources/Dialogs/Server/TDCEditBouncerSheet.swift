@@ -41,7 +41,9 @@ import SwiftUI
  address, port, TLS and login, where a change reaches every network (connected
  ones reconnect); its networks, with Add for those not in Textual; whether to
  tell about changes; Remove Bouncer…. The networks come from a connected
- network of the bouncer, otherwise from a short check (IRCBouncerProbe). */
+ network of the bouncer, otherwise from a short check (IRCBouncerProbe);
+ Check for New Networks reads them again the same way. What a connected
+ network hears about them meanwhile (soju tells of each change) shows too. */
 
 // MARK: - Model
 
@@ -82,6 +84,15 @@ final class EditBouncerModel: NSObject, ObservableObject, IRCBouncerProbeDelegat
 	@Published private(set) var networks: [IRCBouncerNetwork]?
 	@Published private(set) var networksError: String?
 	@Published private(set) var addedNetworks: Set<String> = []
+	@Published private(set) var checkingNetworks = false
+	@Published private(set) var foundNoNewNetworks = false // by Check for New Networks
+
+	private var askedForNewNetworks = false // Check for New Networks was clicked
+
+	/* How long a connected network has to answer before the bouncer is asked directly */
+	private static let connectedCheckTimeout: TimeInterval = 10
+
+	private var connectedCheck: UUID? // the one waited for
 
 	private var probe: IRCBouncerProbe?
 
@@ -94,6 +105,7 @@ final class EditBouncerModel: NSObject, ObservableObject, IRCBouncerProbeDelegat
 
 	private let existingClient: (IRCBouncerNetwork, IRCBouncerAccount) -> IRCClient?
 	private let save: (IRCBouncerAccount) -> Void
+	private let checkNetworks: (@escaping (IRCBouncerNetworkList) -> Void) -> Bool
 	private let addNetwork: (IRCBouncerNetwork) -> Void
 	private let remove: (Bool) -> Void
 
@@ -101,12 +113,14 @@ final class EditBouncerModel: NSObject, ObservableObject, IRCBouncerProbeDelegat
 		 networks knownNetworks: IRCBouncerNetworkList?,
 		 existingClient: @escaping (IRCBouncerNetwork, IRCBouncerAccount) -> IRCClient?,
 		 save: @escaping (IRCBouncerAccount) -> Void,
+		 checkNetworks: @escaping (@escaping (IRCBouncerNetworkList) -> Void) -> Bool,
 		 addNetwork: @escaping (IRCBouncerNetwork) -> Void,
 		 remove: @escaping (Bool) -> Void)
 	{
 		self.account = account
 		self.existingClient = existingClient
 		self.save = save
+		self.checkNetworks = checkNetworks
 		self.addNetwork = addNetwork
 		self.remove = remove
 
@@ -172,6 +186,8 @@ final class EditBouncerModel: NSObject, ObservableObject, IRCBouncerProbeDelegat
 	/// A short check with the saved login, when no network of the bouncer is connected
 	private func loadNetworks()
 	{
+		checkingNetworks = true
+
 		let newProbe = IRCBouncerProbe(account: account)
 
 		newProbe.delegate = self
@@ -179,6 +195,83 @@ final class EditBouncerModel: NSObject, ObservableObject, IRCBouncerProbeDelegat
 		probe = newProbe
 
 		newProbe.start()
+	}
+
+	/// Through a connected network, which updates the notices of new networks
+	/// too; without one, or when it doesn't answer, with a short check
+	func checkForNewNetworks()
+	{
+		askedForNewNetworks = true
+
+		networksError = nil
+		foundNoNewNetworks = false
+
+		let check = UUID()
+
+		connectedCheck = check
+
+		let asked = checkNetworks { [weak self] (networkList) in
+			guard let self = self, self.connectedCheck == check else {
+				return
+			}
+
+			self.connectedCheck = nil
+
+			self.networksChecked(networkList.networks)
+		}
+
+		guard asked else {
+			connectedCheck = nil
+
+			loadNetworks()
+
+			return
+		}
+
+		checkingNetworks = true
+
+		DispatchQueue.main.asyncAfter(deadline: .now() + Self.connectedCheckTimeout) { [weak self] in
+			guard let self = self, self.connectedCheck == check else {
+				return
+			}
+
+			self.connectedCheck = nil
+
+			self.loadNetworks()
+		}
+	}
+
+	private func networksChecked(_ checkedNetworks: [IRCBouncerNetwork])
+	{
+		networks = checkedNetworks
+
+		/* The list read on opening isn't a check for new ones: nothing to say about it */
+		foundNoNewNetworks = (askedForNewNetworks && checkedNetworks.isEmpty == false && hasNewNetworks == false)
+
+		checkingNetworks = false
+	}
+
+	private var hasNewNetworks: Bool
+	{
+		(networks ?? []).contains { isInTextual($0) == false }
+	}
+
+	/// The list of one of the bouncer's connected networks changed: a check
+	/// still running goes on, and its answer replaces this
+	func bouncerNetworksChanged(of client: IRCClient?)
+	{
+		guard let client = client, client.bouncerAccount?.uniqueIdentifier == account.uniqueIdentifier,
+			  let changedNetworks = client.bouncerNetworks?.networks else {
+			return
+		}
+
+		networks = changedNetworks
+
+		networksError = nil
+
+		if hasNewNetworks {
+			foundNoNewNetworks = false
+		}
 	}
 
 	func bouncerProbeDidChange(_ changedProbe: IRCBouncerProbe)
@@ -210,8 +303,10 @@ final class EditBouncerModel: NSObject, ObservableObject, IRCBouncerProbeDelegat
 		if (changedProbe.error == IRCBouncerProbeError.none) {
 			trustedCertificate = changedProbe.trustedCertificate
 
-			networks = (changedProbe.networkList?.networks ?? [])
+			networksChecked(changedProbe.networkList?.networks ?? [])
 		} else {
+			checkingNetworks = false
+
 			networksError = (changedProbe.errorDetail ?? AddBouncerText("ab-e-clsd"))
 		}
 
@@ -232,6 +327,8 @@ final class EditBouncerModel: NSObject, ObservableObject, IRCBouncerProbeDelegat
 
 	func cancel()
 	{
+		connectedCheck = nil
+
 		probe?.delegate = nil
 		probe?.cancel()
 
@@ -291,6 +388,8 @@ final class EditBouncerModel: NSObject, ObservableObject, IRCBouncerProbeDelegat
 		if let trusted = trustedCertificate {
 			updated.trustedServerCertificate = trusted
 		}
+
+		connectedCheck = nil
 
 		probe?.delegate = nil
 		probe?.cancel()
@@ -449,15 +548,16 @@ final class EditBouncerSheet: NSObject
 
 	private let model: EditBouncerModel
 
-	@objc(initWithAccount:networks:existingClient:save:addNetwork:remove:)
+	@objc(initWithAccount:networks:existingClient:save:checkNetworks:addNetwork:remove:)
 	init(account: IRCBouncerAccount,
 		 networks: IRCBouncerNetworkList?,
 		 existingClient: @escaping (IRCBouncerNetwork, IRCBouncerAccount) -> IRCClient?,
 		 save: @escaping (IRCBouncerAccount) -> Void,
+		 checkNetworks: @escaping (@escaping (IRCBouncerNetworkList) -> Void) -> Bool,
 		 addNetwork: @escaping (IRCBouncerNetwork) -> Void,
 		 remove: @escaping (Bool) -> Void)
 	{
-		model = EditBouncerModel(account: account, networks: networks, existingClient: existingClient, save: save, addNetwork: addNetwork, remove: remove)
+		model = EditBouncerModel(account: account, networks: networks, existingClient: existingClient, save: save, checkNetworks: checkNetworks, addNetwork: addNetwork, remove: remove)
 
 		window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: EditBouncerView.width, height: EditBouncerView.height),
 						  styleMask: [.titled],
@@ -611,6 +711,9 @@ struct EditBouncerView: View
 			}
 		}
 		.frame(width: Self.width, height: Self.height)
+		.onReceive(NotificationCenter.default.publisher(for: .IRCClientBouncerNetworksChanged)) { (notification) in
+			model.bouncerNetworksChanged(of: notification.object as? IRCClient)
+		}
 	}
 
 	/* Unchanged; with the certificate alone there's none to change: one
@@ -647,16 +750,29 @@ struct EditBouncerView: View
 					SettingLabel(title: network.name, help: state(of: network))
 				}
 			}
-		} else if let error = model.networksError {
-			Text(AddBouncerText("eb-net-fail", error))
-				.foregroundStyle(.secondary)
-				.fixedSize(horizontal: false, vertical: true)
-		} else {
-			HStack(spacing: 8) {
+		}
+
+		HStack(spacing: 8) {
+			Button(AddBouncerText("eb-b-check")) {
+				model.checkForNewNetworks()
+			}
+			.disabled(model.checkingNetworks || model.settingUpCertificate)
+
+			Spacer()
+
+			if model.checkingNetworks {
 				ProgressView()
 					.controlSize(.small)
 
 				Text(AddBouncerText("eb-net-load"))
+					.foregroundStyle(.secondary)
+			} else if let error = model.networksError {
+				Text(AddBouncerText("eb-net-fail", error))
+					.foregroundStyle(.secondary)
+					.multilineTextAlignment(.trailing)
+					.fixedSize(horizontal: false, vertical: true)
+			} else if model.foundNoNewNetworks {
+				Text(AddBouncerText("eb-net-same"))
 					.foregroundStyle(.secondary)
 			}
 		}

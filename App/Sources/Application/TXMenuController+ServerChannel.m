@@ -383,6 +383,26 @@ NS_ASSUME_NONNULL_BEGIN
 				}];
 			}
 		}
+	} checkNetworks:^BOOL(void (^completion)(IRCBouncerNetworkList *checkedNetworks)) {
+		IRCBouncerAccount *currentAccount = [worldController() findBouncerAccountWithId:accountIdentifier];
+
+		IRCClient *client = ((currentAccount) ? [worldController() clientCheckingNetworksOfBouncerAccount:currentAccount] : nil);
+
+		if (client == nil) {
+			return NO;
+		}
+
+		__weak IRCClient *weakClient = client;
+
+		[client requestBouncerNetworksThen:^{
+			IRCBouncerNetworkList *checkedNetworks = weakClient.bouncerNetworks;
+
+			if (checkedNetworks) {
+				completion(checkedNetworks);
+			}
+		}];
+
+		return YES;
 	} addNetwork:^(IRCBouncerNetwork *network) {
 		IRCBouncerAccount *currentAccount = [worldController() findBouncerAccountWithId:accountIdentifier];
 
@@ -404,6 +424,41 @@ NS_ASSUME_NONNULL_BEGIN
 	sheet.showsNetworksFirst = showingNetworks;
 
 	[sheet beginInWindow:window];
+}
+
+- (void)checkBouncerForNewNetworks:(nullable id)sender
+{
+	IRCBouncerAccount *account = self.selectedClient.bouncerAccount;
+
+	if (account == nil) {
+		return;
+	}
+
+	[self checkBouncerAccountForNewNetworks:account inWindow:TVCMainWindow.currentWindow];
+}
+
+/* The answer updates the notices as an automatic check would; Edit Bouncer
+ then shows the networks, so there's an answer when nothing changed */
+- (void)checkBouncerAccountForNewNetworks:(IRCBouncerAccount *)account inWindow:(TVCMainWindow *)window
+{
+	NSParameterAssert(account != nil);
+	NSParameterAssert(window != nil);
+
+	NSString *accountIdentifier = account.uniqueIdentifier;
+
+	__weak TVCMainWindow *weakWindow = window;
+
+	[[worldController() clientCheckingNetworksOfBouncerAccount:account] requestBouncerNetworksThen:^{
+		IRCBouncerAccount *currentAccount = [worldController() findBouncerAccountWithId:accountIdentifier];
+
+		TVCMainWindow *currentWindow = weakWindow;
+
+		if (currentAccount == nil || currentWindow == nil || currentWindow.attachedSheet) {
+			return;
+		}
+
+		[self editBouncerAccount:currentAccount inWindow:currentWindow showingNetworks:YES];
+	}];
 }
 
 - (void)duplicateServer:(nullable id)sender
